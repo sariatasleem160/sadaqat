@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+joblib
+scikit-learn
+spacy
+feedparser
+transformers
+torch
+accelerate
+wikipedia-api
