@@ -1,66 +1,74 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { m } from "../../components/MotionProvider";
 import {
-  CreditCardIcon,
-  CheckCircleIcon,
-  XCircleIcon,
-  ClockIcon,
-  EyeIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
+  CreditCard,
+  CheckCircle2,
+  XCircle,
+  Clock,
+  Eye,
+  X,
+} from "lucide-react";
 
-const STATUS_CFG = {
-  pending:  { label: "Pending",  cls: "bg-amber-500/10 text-amber-400 border-amber-500/20" },
-  approved: { label: "Approved", cls: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" },
-  rejected: { label: "Rejected", cls: "bg-rose-500/10 text-rose-400 border-rose-500/20" },
-};
-const PLAN_CFG = {
-  standard: { label: "Standard", cls: "bg-sky-500/10 text-sky-400 border-sky-500/20" },
-  premium:  { label: "Premium",  cls: "bg-violet-500/10 text-violet-400 border-violet-500/20" },
+const STATUS_BADGE = {
+  pending:  "badge-warning",
+  approved: "badge-success",
+  rejected: "badge-danger",
 };
 
 function fmt(date) {
   if (!date) return "—";
-  return new Date(date).toLocaleDateString("en-PK", { day: "2-digit", month: "short", year: "numeric" });
+  return new Date(date).toLocaleDateString("en-PK", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
 }
 
 export default function SubscriptionsTab() {
-  const [subs, setSubs]               = useState([]);
+  const [subs, setSubs] = useState([]);
   const [statusCounts, setStatusCounts] = useState({ pending: 0, approved: 0, rejected: 0 });
-  const [total, setTotal]             = useState(0);
-  const [loading, setLoading]         = useState(true);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(true);
   const [filterStatus, setFilterStatus] = useState("all");
-  const [filterPlan, setFilterPlan]   = useState("all");
-  const [sort, setSort]               = useState("newest");
-  const [page, setPage]               = useState(1);
+  const [filterPlan, setFilterPlan] = useState("all");
+  const [sort, setSort] = useState("newest");
+  const [page] = useState(1);
 
-  // Proof modal
-  const [proofSub, setProofSub]       = useState(null);
-  // Action modal
-  const [actionSub, setActionSub]     = useState(null);
-  const [actionType, setActionType]   = useState("");
-  const [actionNote, setActionNote]   = useState("");
-  const [submitting, setSubmitting]   = useState(false);
+  const [proofSub, setProofSub] = useState(null);
+  const [actionSub, setActionSub] = useState(null);
+  const [actionType, setActionType] = useState("");
+  const [actionNote, setActionNote] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const [actionError, setActionError] = useState("");
 
   const fetchSubs = async () => {
     setLoading(true);
     try {
-      const params = new URLSearchParams({ status: filterStatus, plan: filterPlan, sort, page });
-      const res  = await fetch(`/api/admin/subscriptions?${params}`);
+      const params = new URLSearchParams({
+        status: filterStatus,
+        plan: filterPlan,
+        sort,
+        page,
+      });
+      const res = await fetch(`/api/admin/subscriptions?${params}`);
       const data = await res.json();
       if (res.ok) {
         setSubs(data.subscriptions || []);
         setTotal(data.total || 0);
         setStatusCounts(data.statusCounts || {});
       }
-    } catch (e) { console.error(e); }
-    finally { setLoading(false); }
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  useEffect(() => { fetchSubs(); }, [filterStatus, filterPlan, sort, page]);
+  useEffect(() => {
+    fetchSubs();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filterStatus, filterPlan, sort, page]);
 
   const openAction = (sub, type) => {
     setActionSub(sub);
@@ -71,7 +79,7 @@ export default function SubscriptionsTab() {
 
   const submitAction = async () => {
     if (actionType === "reject" && !actionNote.trim()) {
-      setActionError("Please provide a rejection reason.");
+      setActionError("Please add a reason.");
       return;
     }
     setSubmitting(true);
@@ -83,204 +91,256 @@ export default function SubscriptionsTab() {
         body: JSON.stringify({ action: actionType, note: actionNote }),
       });
       const data = await res.json();
-      if (!res.ok) { setActionError(data.error || "Action failed"); return; }
+      if (!res.ok) {
+        setActionError(data.error || "Action failed.");
+        return;
+      }
       setActionSub(null);
       fetchSubs();
-    } catch { setActionError("Network error. Try again."); }
-    finally { setSubmitting(false); }
+    } catch {
+      setActionError("Network error. Try again.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
-    <m.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mt-6 space-y-5">
-
-      {/* ── Header ── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div className="space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold text-[color:var(--glass-text)]">Subscription Requests</h2>
-          <p className="text-xs text-[color:var(--glass-muted)] mt-0.5">Review payment proofs and manage user plans</p>
+          <h2 className="text-base font-semibold tracking-tight text-base-fg">
+            Subscription requests
+          </h2>
+          <p className="text-xs text-muted-fg mt-1">
+            Review payment proofs and manage user plans.
+          </p>
         </div>
-        <button
-          onClick={fetchSubs}
-          className="self-start sm:self-auto px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold transition"
-        >
+        <button onClick={fetchSubs} className="btn btn-secondary btn-sm">
           Refresh
         </button>
       </div>
 
-      {/* ── Stat pills ── */}
-      <div className="grid grid-cols-3 gap-3">
+      {/* Counts */}
+      <div className="grid grid-cols-3 gap-px bg-default border border-default rounded-md overflow-hidden">
         {[
-          { label: "Pending",  count: statusCounts.pending  || 0, icon: ClockIcon,        color: "from-amber-500 to-orange-500"  },
-          { label: "Approved", count: statusCounts.approved || 0, icon: CheckCircleIcon,  color: "from-emerald-500 to-teal-500"  },
-          { label: "Rejected", count: statusCounts.rejected || 0, icon: XCircleIcon,      color: "from-rose-500 to-red-600"      },
-        ].map((s) => (
-          <div key={s.label} className="glass rounded-xl p-4 border border-[color:var(--glass-border)] flex items-center gap-3">
-            <div className={`bg-gradient-to-br ${s.color} w-9 h-9 rounded-lg flex items-center justify-center shrink-0`}>
-              <s.icon className="w-4 h-4 text-white" />
-            </div>
+          { label: "Pending",  count: statusCounts.pending  || 0, Icon: Clock },
+          { label: "Approved", count: statusCounts.approved || 0, Icon: CheckCircle2 },
+          { label: "Rejected", count: statusCounts.rejected || 0, Icon: XCircle },
+        ].map(({ label, count, Icon }) => (
+          <div key={label} className="bg-surface p-4 flex items-center justify-between">
             <div>
-              <p className="text-[10px] text-[color:var(--glass-muted)] font-medium">{s.label}</p>
-              <p className="text-xl font-bold text-[color:var(--glass-text)]">{s.count}</p>
+              <p className="text-xs text-subtle-fg">{label}</p>
+              <p
+                className="font-serif text-2xl tabular-nums leading-none mt-2"
+                style={{ fontFamily: "var(--font-serif)" }}
+              >
+                {count}
+              </p>
             </div>
+            <Icon className="h-4 w-4 text-subtle-fg" />
           </div>
         ))}
       </div>
 
-      {/* ── Filters ── */}
-      <div className="glass rounded-xl border border-[color:var(--glass-border)] p-4 flex flex-wrap gap-3">
+      {/* Filters */}
+      <div className="card card-padded flex flex-wrap items-center gap-3">
         <select
           value={filterStatus}
-          onChange={(e) => { setFilterStatus(e.target.value); setPage(1); }}
-          className="text-sm border border-[color:var(--field-border)] rounded-lg px-3 py-1.5 bg-[color:var(--field-bg)] text-[color:var(--glass-text)] focus:outline-none focus:ring-2 focus:ring-violet-500"
+          onChange={(e) => setFilterStatus(e.target.value)}
+          className="field"
+          style={{ height: "2rem", width: "auto" }}
         >
-          <option value="all">All Status</option>
+          <option value="all">All statuses</option>
           <option value="pending">Pending</option>
           <option value="approved">Approved</option>
           <option value="rejected">Rejected</option>
         </select>
         <select
           value={filterPlan}
-          onChange={(e) => { setFilterPlan(e.target.value); setPage(1); }}
-          className="text-sm border border-[color:var(--field-border)] rounded-lg px-3 py-1.5 bg-[color:var(--field-bg)] text-[color:var(--glass-text)] focus:outline-none focus:ring-2 focus:ring-violet-500"
+          onChange={(e) => setFilterPlan(e.target.value)}
+          className="field"
+          style={{ height: "2rem", width: "auto" }}
         >
-          <option value="all">All Plans</option>
+          <option value="all">All plans</option>
           <option value="standard">Standard</option>
           <option value="premium">Premium</option>
         </select>
         <select
           value={sort}
           onChange={(e) => setSort(e.target.value)}
-          className="text-sm border border-[color:var(--field-border)] rounded-lg px-3 py-1.5 bg-[color:var(--field-bg)] text-[color:var(--glass-text)] focus:outline-none focus:ring-2 focus:ring-violet-500"
+          className="field"
+          style={{ height: "2rem", width: "auto" }}
         >
           <option value="newest">Newest first</option>
           <option value="oldest">Oldest first</option>
         </select>
-        <span className="ml-auto text-xs text-[color:var(--glass-muted)] self-center">{total} total</span>
+        <span className="ml-auto text-xs text-subtle-fg">{total} total</span>
       </div>
 
-      {/* ── Table ── */}
-      <div className="glass rounded-xl border border-[color:var(--glass-border)] overflow-hidden">
+      {/* Table */}
+      <section className="card overflow-hidden">
         {loading ? (
-          <p className="text-center text-[color:var(--glass-muted)] py-12 text-sm">Loading…</p>
+          <p className="text-sm text-muted-fg py-12 text-center">Loading…</p>
         ) : subs.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 gap-3">
-            <CreditCardIcon className="w-10 h-10 text-[color:var(--glass-muted)] opacity-40" />
-            <p className="text-sm text-[color:var(--glass-muted)]">No subscriptions found</p>
+          <div className="text-center py-12">
+            <CreditCard className="mx-auto h-8 w-8 text-subtle-fg" />
+            <p className="mt-3 text-sm text-muted-fg">No subscriptions found.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[700px] text-sm">
+            <table className="w-full min-w-[760px] text-sm">
               <thead>
-                <tr className="border-b border-[color:var(--glass-border)] bg-white/3">
-                  {["User", "Plan", "Amount", "Submitted", "Status", "Actions"].map((h) => (
-                    <th key={h} className="text-left py-3 px-4 text-xs font-bold text-[color:var(--glass-muted)] uppercase tracking-wide">
-                      {h}
-                    </th>
-                  ))}
+                <tr className="border-b border-default text-left text-xs text-subtle-fg uppercase tracking-wider">
+                  <th className="px-5 py-3 font-medium">User</th>
+                  <th className="px-5 py-3 font-medium">Plan</th>
+                  <th className="px-5 py-3 font-medium">Amount</th>
+                  <th className="px-5 py-3 font-medium">Submitted</th>
+                  <th className="px-5 py-3 font-medium">Status</th>
+                  <th className="px-5 py-3 font-medium text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody>
-                {subs.map((sub, idx) => {
-                  const sc = STATUS_CFG[sub.status] || STATUS_CFG.pending;
-                  const pc = PLAN_CFG[sub.plan]     || PLAN_CFG.standard;
-                  return (
-                    <m.tr
-                      key={sub._id}
-                      initial={{ opacity: 0, x: -12 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: idx * 0.04 }}
-                      className="border-b border-[color:var(--glass-border)] hover:bg-white/4 transition"
-                    >
-                      <td className="py-3 px-4">
-                        <p className="font-semibold text-[color:var(--glass-text)] text-sm">{sub.username}</p>
-                        <p className="text-[11px] text-[color:var(--glass-muted)] truncate max-w-[160px]">{sub.email}</p>
-                      </td>
-                      <td className="py-3 px-4">
-                        <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold border ${pc.cls}`}>{pc.label}</span>
-                      </td>
-                      <td className="py-3 px-4 font-semibold text-[color:var(--glass-text)]">
-                        PKR {sub.amount?.toLocaleString()}
-                      </td>
-                      <td className="py-3 px-4 text-[color:var(--glass-muted)] text-xs">{fmt(sub.submittedAt)}</td>
-                      <td className="py-3 px-4">
-                        <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold border ${sc.cls}`}>{sc.label}</span>
-                      </td>
-                      <td className="py-3 px-4">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <button
-                            onClick={() => setProofSub(sub)}
-                            className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-[color:var(--glass-border)] text-[color:var(--glass-text)] hover:bg-white/10 transition"
-                          >
-                            <EyeIcon className="w-3.5 h-3.5" /> Proof
-                          </button>
-                          {sub.status === "pending" && (
-                            <>
-                              <button
-                                onClick={() => openAction(sub, "approve")}
-                                className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 hover:bg-emerald-500/20 transition"
-                              >
-                                Approve
-                              </button>
-                              <button
-                                onClick={() => openAction(sub, "reject")}
-                                className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-500/10 border border-rose-500/20 text-rose-400 hover:bg-rose-500/20 transition"
-                              >
-                                Reject
-                              </button>
-                            </>
-                          )}
-                          {sub.status === "rejected" && sub.rejectionNote && (
-                            <span className="text-[10px] text-[color:var(--glass-muted)] italic max-w-[120px] truncate" title={sub.rejectionNote}>
-                              Note: {sub.rejectionNote}
-                            </span>
-                          )}
-                        </div>
-                      </td>
-                    </m.tr>
-                  );
-                })}
+              <tbody className="divide-y divide-default">
+                {subs.map((sub) => (
+                  <tr key={sub._id} className="hover:bg-surface-2">
+                    <td className="px-5 py-3">
+                      <p className="text-base-fg font-medium">{sub.username}</p>
+                      <p className="text-xs text-muted-fg truncate max-w-[200px]">
+                        {sub.email}
+                      </p>
+                    </td>
+                    <td className="px-5 py-3">
+                      <span className="badge">{sub.plan}</span>
+                    </td>
+                    <td className="px-5 py-3 text-base-fg tabular-nums">
+                      PKR {sub.amount?.toLocaleString()}
+                    </td>
+                    <td className="px-5 py-3 text-muted-fg text-xs tabular-nums">
+                      {fmt(sub.submittedAt)}
+                    </td>
+                    <td className="px-5 py-3">
+                      <span className={`badge ${STATUS_BADGE[sub.status] || ""}`}>
+                        {sub.status}
+                      </span>
+                    </td>
+                    <td className="px-5 py-3">
+                      <div className="flex items-center justify-end gap-2 flex-wrap">
+                        <button
+                          type="button"
+                          onClick={() => setProofSub(sub)}
+                          className="btn btn-secondary btn-sm"
+                        >
+                          <Eye className="h-3.5 w-3.5" /> Proof
+                        </button>
+                        {sub.status === "pending" && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => openAction(sub, "approve")}
+                              className="btn btn-sm"
+                              style={{
+                                background: "var(--success-soft)",
+                                color: "var(--success)",
+                                border: "1px solid transparent",
+                              }}
+                            >
+                              Approve
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => openAction(sub, "reject")}
+                              className="btn btn-sm"
+                              style={{
+                                background: "var(--danger-soft)",
+                                color: "var(--danger)",
+                                border: "1px solid transparent",
+                              }}
+                            >
+                              Reject
+                            </button>
+                          </>
+                        )}
+                      </div>
+                      {sub.status === "rejected" && sub.rejectionNote && (
+                        <p
+                          className="mt-1 text-[11px] text-subtle-fg italic truncate max-w-[200px] ml-auto text-right"
+                          title={sub.rejectionNote}
+                        >
+                          {sub.rejectionNote}
+                        </p>
+                      )}
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
         )}
-      </div>
+      </section>
 
-      {/* ── Proof modal ── */}
+      {/* Proof modal */}
       {proofSub && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setProofSub(null)} />
-          <div className="relative glass rounded-2xl border border-[color:var(--glass-border)] shadow-2xl p-5 max-w-lg w-full z-10">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="font-bold text-[color:var(--glass-text)]">Payment Proof — {proofSub.username}</h3>
-              <button onClick={() => setProofSub(null)} className="rounded-xl p-1.5 hover:bg-white/10 text-[color:var(--glass-muted)] transition">
-                <XMarkIcon className="w-5 h-5" />
+          <div
+            className="absolute inset-0"
+            style={{ background: "var(--overlay)" }}
+            onClick={() => setProofSub(null)}
+          />
+          <div className="relative card card-padded max-w-lg w-full">
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="text-base font-semibold tracking-tight text-base-fg">
+                Payment proof — {proofSub.username}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setProofSub(null)}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-default text-muted-fg hover:text-base-fg"
+                aria-label="Close"
+              >
+                <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="rounded-xl overflow-hidden border border-[color:var(--glass-border)] bg-black/20">
+            <div className="mt-4 rounded-md overflow-hidden border border-default">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={`/api/admin/subscriptions/proof/${proofSub._id}`}
                 alt="Payment proof"
-                className="w-full object-contain max-h-[60vh]"
+                className="w-full object-contain max-h-[60vh] bg-surface-2"
               />
             </div>
-            <div className="mt-3 flex items-center gap-3 text-xs text-[color:var(--glass-muted)]">
-              <span>Plan: <strong className="text-[color:var(--glass-text)]">{PLAN_CFG[proofSub.plan]?.label}</strong></span>
-              <span>·</span>
-              <span>Amount: <strong className="text-[color:var(--glass-text)]">PKR {proofSub.amount?.toLocaleString()}</strong></span>
-              <span>·</span>
-              <span>Submitted: {fmt(proofSub.submittedAt)}</span>
-            </div>
+            <p className="mt-3 text-xs text-muted-fg">
+              Plan: <span className="text-base-fg">{proofSub.plan}</span> · Amount:{" "}
+              <span className="text-base-fg tabular-nums">
+                PKR {proofSub.amount?.toLocaleString()}
+              </span>{" "}
+              · Submitted: {fmt(proofSub.submittedAt)}
+            </p>
             {proofSub.status === "pending" && (
-              <div className="mt-3 flex gap-2">
+              <div className="mt-4 flex gap-2">
                 <button
-                  onClick={() => { setProofSub(null); openAction(proofSub, "approve"); }}
-                  className="flex-1 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-sm font-semibold hover:bg-emerald-500/20 transition"
+                  type="button"
+                  onClick={() => {
+                    setProofSub(null);
+                    openAction(proofSub, "approve");
+                  }}
+                  className="btn flex-1 justify-center"
+                  style={{
+                    background: "var(--success-soft)",
+                    color: "var(--success)",
+                  }}
                 >
                   Approve
                 </button>
                 <button
-                  onClick={() => { setProofSub(null); openAction(proofSub, "reject"); }}
-                  className="flex-1 py-2 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-sm font-semibold hover:bg-rose-500/20 transition"
+                  type="button"
+                  onClick={() => {
+                    setProofSub(null);
+                    openAction(proofSub, "reject");
+                  }}
+                  className="btn flex-1 justify-center"
+                  style={{
+                    background: "var(--danger-soft)",
+                    color: "var(--danger)",
+                  }}
                 >
                   Reject
                 </button>
@@ -290,69 +350,90 @@ export default function SubscriptionsTab() {
         </div>
       )}
 
-      {/* ── Action modal ── */}
+      {/* Action modal */}
       {actionSub && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => !submitting && setActionSub(null)} />
-          <div className="relative glass rounded-2xl border border-[color:var(--glass-border)] shadow-2xl p-6 max-w-sm w-full z-10">
-            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center mx-auto mb-4 ${actionType === "approve" ? "bg-emerald-500/10" : "bg-rose-500/10"}`}>
-              {actionType === "approve"
-                ? <CheckCircleIcon className="w-6 h-6 text-emerald-400" />
-                : <XCircleIcon    className="w-6 h-6 text-rose-400" />
-              }
+          <div
+            className="absolute inset-0"
+            style={{ background: "var(--overlay)" }}
+            onClick={() => !submitting && setActionSub(null)}
+          />
+          <div className="relative card card-padded max-w-sm w-full">
+            <div
+              className="inline-flex h-10 w-10 items-center justify-center rounded-md"
+              style={{
+                background:
+                  actionType === "approve" ? "var(--success-soft)" : "var(--danger-soft)",
+                color:
+                  actionType === "approve" ? "var(--success)" : "var(--danger)",
+              }}
+            >
+              {actionType === "approve" ? (
+                <CheckCircle2 className="h-5 w-5" />
+              ) : (
+                <XCircle className="h-5 w-5" />
+              )}
             </div>
-            <h3 className="text-center font-bold text-[color:var(--glass-text)] mb-1">
-              {actionType === "approve" ? "Approve Subscription" : "Reject Subscription"}
+            <h3
+              className="mt-4 font-serif text-2xl leading-tight tracking-tight"
+              style={{ fontFamily: "var(--font-serif)" }}
+            >
+              {actionType === "approve" ? "Approve subscription?" : "Reject subscription?"}
             </h3>
-            <p className="text-center text-xs text-[color:var(--glass-muted)] mb-5">
+            <p className="mt-2 text-sm text-muted-fg">
               {actionType === "approve"
-                ? `${actionSub.username} will get ${PLAN_CFG[actionSub.plan]?.label} access for 30 days.`
-                : `${actionSub.username}'s request will be declined.`
-              }
+                ? `${actionSub.username} will get ${actionSub.plan} access for 30 days.`
+                : `${actionSub.username}'s request will be declined.`}
             </p>
 
             {actionType === "reject" && (
-              <div className="mb-4">
-                <label className="text-xs font-semibold text-[color:var(--glass-text)] mb-1.5 block">
-                  Rejection reason <span className="text-rose-400">*</span>
+              <div className="mt-4">
+                <label className="label" htmlFor="reject-note">
+                  Reason
                 </label>
                 <textarea
+                  id="reject-note"
+                  rows={3}
                   value={actionNote}
                   onChange={(e) => setActionNote(e.target.value)}
-                  rows={3}
-                  placeholder="e.g. Payment amount is incorrect, unclear screenshot…"
-                  className="w-full rounded-xl border border-[color:var(--field-border)] bg-[color:var(--field-bg)] text-[color:var(--glass-text)] text-sm p-3 focus:outline-none focus:ring-2 focus:ring-rose-500 resize-none"
+                  placeholder="e.g. Amount incorrect or screenshot unclear."
+                  className="field"
                 />
               </div>
             )}
 
             {actionError && (
-              <p className="text-xs text-rose-400 text-center mb-3">{actionError}</p>
+              <p className="mt-3 text-sm" style={{ color: "var(--danger)" }}>
+                {actionError}
+              </p>
             )}
 
-            <div className="flex gap-3">
+            <div className="mt-6 flex gap-3">
               <button
+                type="button"
                 onClick={() => !submitting && setActionSub(null)}
-                className="flex-1 py-2.5 rounded-xl border border-[color:var(--glass-border)] text-sm font-semibold text-[color:var(--glass-text)] hover:bg-white/10 transition"
+                className="btn btn-secondary flex-1 justify-center"
               >
                 Cancel
               </button>
               <button
+                type="button"
                 onClick={submitAction}
                 disabled={submitting}
-                className={`flex-1 py-2.5 rounded-xl text-sm font-semibold text-white transition disabled:opacity-50 ${
-                  actionType === "approve"
-                    ? "bg-emerald-500 hover:bg-emerald-400"
-                    : "bg-rose-500 hover:bg-rose-400"
+                className={`btn flex-1 justify-center ${
+                  actionType === "approve" ? "btn-primary" : "btn-danger"
                 }`}
               >
-                {submitting ? "Processing…" : actionType === "approve" ? "Approve" : "Reject"}
+                {submitting
+                  ? "Working…"
+                  : actionType === "approve"
+                  ? "Approve"
+                  : "Reject"}
               </button>
             </div>
           </div>
         </div>
       )}
-
-    </m.div>
+    </div>
   );
 }

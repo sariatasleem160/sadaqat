@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { useSession } from "../components/SessionProvider";
-import MotionProvider, { m } from "../components/MotionProvider";
-import { Check, X, ArrowRight, Zap, Shield, RefreshCcw, Star } from "lucide-react";
+import { Check, Minus, ArrowUpRight } from "lucide-react";
 
 const PLANS = [
   {
@@ -11,18 +10,16 @@ const PLANS = [
     name: "Free",
     price: "PKR 0",
     period: "forever",
-    desc: "Perfect for occasional fact-checking. No payment required.",
-    badge: null,
-    highlight: false,
-    gradient: null,
+    desc: "For occasional fact-checking. Generous by design.",
+    featured: false,
     features: [
-      { label: "Text / News verification",   value: "Unlimited",    ok: true  },
-      { label: "Image verification",          value: "3 per month",  ok: true  },
-      { label: "Video verification",          value: null,           ok: false },
-      { label: "AI Chatbot (Guide mode)",     value: "Basic",        ok: true  },
-      { label: "AI Chatbot (Explainer)",      value: null,           ok: false },
-      { label: "Verification history",        value: null,           ok: false },
-      { label: "Priority support",            value: null,           ok: false },
+      { label: "Text verification", value: "10 / day" },
+      { label: "Image verification", value: "3 / month" },
+      { label: "Video verification", value: null },
+      { label: "Assistant — Guide mode", value: "Included" },
+      { label: "Assistant — Explainer mode", value: null },
+      { label: "Verification history", value: null },
+      { label: "Priority support", value: null },
     ],
   },
   {
@@ -30,18 +27,16 @@ const PLANS = [
     name: "Standard",
     price: "PKR 1,799",
     period: "per month",
-    desc: "For researchers and journalists who verify content daily.",
-    badge: "Most Popular",
-    highlight: true,
-    gradient: "linear-gradient(135deg,#38bdf8,#818cf8,#c084fc)",
+    desc: "For researchers and journalists who verify daily.",
+    featured: true,
     features: [
-      { label: "Text / News verification",   value: "Unlimited",    ok: true  },
-      { label: "Image verification",          value: "Unlimited",    ok: true  },
-      { label: "Video verification",          value: null,           ok: false },
-      { label: "AI Chatbot (Guide mode)",     value: "Enhanced",     ok: true  },
-      { label: "AI Chatbot (Explainer)",      value: "Included",     ok: true  },
-      { label: "Verification history",        value: "30 days",      ok: true  },
-      { label: "Priority support",            value: null,           ok: false },
+      { label: "Text verification", value: "100 / day" },
+      { label: "Image verification", value: "Unlimited" },
+      { label: "Video verification", value: null },
+      { label: "Assistant — Guide mode", value: "Enhanced" },
+      { label: "Assistant — Explainer mode", value: "Included" },
+      { label: "Verification history", value: "30 days" },
+      { label: "Priority support", value: null },
     ],
   },
   {
@@ -50,294 +45,208 @@ const PLANS = [
     price: "PKR 2,599",
     period: "per month",
     desc: "Full access for power users — every feature, highest limits.",
-    badge: "All Features",
-    highlight: false,
-    gradient: "linear-gradient(135deg,#8b5cf6,#ec4899,#f43f5e)",
+    featured: false,
     features: [
-      { label: "Text / News verification",   value: "Unlimited",    ok: true  },
-      { label: "Image verification",          value: "Unlimited",    ok: true  },
-      { label: "Video verification",          value: "Unlimited",    ok: true  },
-      { label: "AI Chatbot (Guide mode)",     value: "Full access",  ok: true  },
-      { label: "AI Chatbot (Explainer)",      value: "Full access",  ok: true  },
-      { label: "Verification history",        value: "Unlimited",    ok: true  },
-      { label: "Priority support",            value: "Included",     ok: true  },
+      { label: "Text verification", value: "Unlimited" },
+      { label: "Image verification", value: "Unlimited" },
+      { label: "Video verification", value: "Unlimited" },
+      { label: "Assistant — Guide mode", value: "Full access" },
+      { label: "Assistant — Explainer mode", value: "Full access" },
+      { label: "Verification history", value: "Unlimited" },
+      { label: "Priority support", value: "Included" },
     ],
   },
 ];
 
-const COMPARISON = [
-  { icon: "📝", label: "Text/News",  free: "Unlimited",  standard: "Unlimited",  premium: "Unlimited"  },
-  { icon: "🖼️", label: "Images",    free: "3 / month",  standard: "Unlimited",  premium: "Unlimited"  },
-  { icon: "🎬", label: "Video",      free: "—",          standard: "—",          premium: "Unlimited"  },
-  { icon: "🤖", label: "AI Chatbot", free: "Basic",      standard: "Enhanced",   premium: "Full"       },
-  { icon: "📊", label: "History",    free: "—",          standard: "30 days",    premium: "Unlimited"  },
-  { icon: "🎧", label: "Support",    free: "Community",  standard: "Email",      premium: "Priority"   },
-];
-
 const FAQS = [
-  { q: "How does billing work?",                  a: "Pay via bank transfer. Once payment is confirmed by admin, your plan activates for 30 days. Renew manually before expiry." },
-  { q: "What counts as one image verification?",  a: "Each upload-and-verify uses one attempt. Text verifications are always unlimited on all plans." },
-  { q: "Can I upgrade from Free at any time?",    a: "Yes — select a plan, complete the bank transfer, upload your payment proof, and wait for admin approval (usually within 24 hours)." },
-  { q: "What if my payment is rejected?",         a: "Admin will provide a reason. Common causes: incorrect amount, unclear screenshot. Resubmit with a clearer proof." },
-  { q: "Is video verification currently live?",   a: "Video analysis is available on Premium but requires our full pipeline to be enabled. Check the dashboard for current availability." },
+  {
+    q: "How does billing work?",
+    a: "Pay via bank transfer. Once your payment is verified by an admin (typically within 24 hours), your plan activates for 30 days. You can renew manually at any time.",
+  },
+  {
+    q: "Can I upgrade later?",
+    a: "Yes. Pick a plan, complete the bank transfer, and upload your payment proof. We&rsquo;ll switch you over once it&rsquo;s reviewed.",
+  },
+  {
+    q: "What happens if my payment is rejected?",
+    a: "An admin will note the reason — usually an incorrect amount or an unclear screenshot. You can re-submit a clearer proof and try again.",
+  },
+  {
+    q: "Is video verification live?",
+    a: "Video analysis is available on Premium but only when our full pipeline is enabled. Check your dashboard for the current status.",
+  },
 ];
 
 export default function PricingPage() {
   const { user, sessionChecked } = useSession();
 
   const ctaFor = (plan) => {
-    if (plan.id === "free") return { href: user ? "/upload" : "/signup", label: user ? "Go to Dashboard" : "Get started free" };
-    if (!sessionChecked) return { href: `/subscribe/${plan.id}`, label: `Subscribe to ${plan.name}` };
-    return { href: user ? `/subscribe/${plan.id}` : "/login", label: user ? `Subscribe to ${plan.name}` : "Login to Subscribe" };
+    if (plan.id === "free")
+      return {
+        href: user ? "/upload" : "/signup",
+        label: user ? "Go to dashboard" : "Get started free",
+      };
+    if (!sessionChecked)
+      return { href: `/subscribe/${plan.id}`, label: `Subscribe — ${plan.name}` };
+    return {
+      href: user ? `/subscribe/${plan.id}` : "/login",
+      label: user ? `Subscribe — ${plan.name}` : "Sign in to subscribe",
+    };
   };
 
   return (
-    <MotionProvider>
-      <main className="min-h-screen relative overflow-hidden">
-
-        {/* Background orbs */}
-        <div className="pricing-orb pricing-orb-1" />
-        <div className="pricing-orb pricing-orb-2" />
-        <div className="pricing-orb pricing-orb-3" />
-        <div className="working-grid" />
-
-        <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 py-12 sm:py-20">
-
-          {/* ── Header ── */}
-          <m.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="mx-auto max-w-2xl text-center"
+    <>
+      <section className="container-page pt-20 pb-14 md:pt-28 md:pb-16">
+        <div className="max-w-2xl">
+          <p className="eyebrow fade-up">Pricing</p>
+          <h1
+            className="fade-up-1 mt-5 font-serif text-4xl sm:text-5xl md:text-6xl leading-[1.05] tracking-tight"
+            style={{ fontFamily: "var(--font-serif)" }}
           >
-            <div className="inline-flex items-center gap-2 rounded-full border border-[color:var(--glass-border)] bg-[color:var(--glass-bg)] px-3 py-1.5 text-xs font-semibold text-[color:var(--glass-text)] shadow-sm">
-              <span className="h-1.5 w-1.5 rounded-full bg-violet-500 animate-pulse" />
-              Sadaqat • Pricing
-            </div>
-            <h1 className="mt-5 text-4xl sm:text-5xl font-extrabold tracking-tight text-[color:var(--glass-text)] leading-tight">
-              Transparent pricing,{" "}
-              <span className="text-gradient">Pakistani Rupees</span>
-            </h1>
-            <p className="mt-4 text-base text-[color:var(--glass-muted)]">
-              Start free. Upgrade when you need more power.
-              Bank transfer · Admin-reviewed · 30-day access.
-            </p>
-          </m.div>
+            Honest pricing,
+            <br />
+            <span className="italic text-muted-fg">in Pakistani Rupees.</span>
+          </h1>
+          <p className="fade-up-2 mt-5 text-lg leading-relaxed text-muted-fg">
+            Start free. Upgrade when you need more. Bank transfer, 30-day
+            access, no auto-renew tricks.
+          </p>
+        </div>
+      </section>
 
-          {/* ── Plan cards ── */}
-          <div className="mt-14 grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
-            {PLANS.map((plan, idx) => {
-              const cta = ctaFor(plan);
-              return (
-                <m.div
-                  key={plan.id}
-                  initial={{ opacity: 0, y: 32 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.1 + idx * 0.1, duration: 0.55 }}
-                  whileHover={{ y: -6, transition: { duration: 0.2 } }}
-                  className="relative"
+      <section className="container-page pb-16 md:pb-24">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-px bg-default border border-default rounded-xl overflow-hidden">
+          {PLANS.map((plan) => {
+            const cta = ctaFor(plan);
+            return (
+              <article
+                key={plan.id}
+                className={`p-7 sm:p-8 flex flex-col ${
+                  plan.featured ? "bg-surface-2" : "bg-surface"
+                }`}
+              >
+                <div className="flex items-baseline justify-between">
+                  <h2 className="text-base font-semibold tracking-tight text-base-fg">
+                    {plan.name}
+                  </h2>
+                  {plan.featured && (
+                    <span className="badge badge-accent">Most popular</span>
+                  )}
+                </div>
+                <p className="mt-2 text-sm text-muted-fg">{plan.desc}</p>
+
+                <div className="mt-6 flex items-baseline gap-2">
+                  <span
+                    className="font-serif text-5xl leading-none tabular-nums tracking-tight"
+                    style={{ fontFamily: "var(--font-serif)" }}
+                  >
+                    {plan.price}
+                  </span>
+                  <span className="text-sm text-subtle-fg">/ {plan.period}</span>
+                </div>
+
+                <Link
+                  href={cta.href}
+                  className={`mt-6 ${
+                    plan.featured ? "btn btn-primary" : "btn btn-secondary"
+                  } btn-lg w-full justify-center`}
                 >
-                  {plan.badge && (
-                    <div
-                      className="absolute -top-4 left-1/2 -translate-x-1/2 z-10 inline-flex items-center gap-1.5 rounded-full px-4 py-1 text-xs font-bold text-white shadow-lg"
-                      style={{ background: plan.gradient }}
-                    >
-                      <Zap className="h-3 w-3" /> {plan.badge}
-                    </div>
-                  )}
+                  {cta.label}
+                </Link>
 
-                  {plan.gradient ? (
-                    <div
-                      className="rounded-2xl p-[2px] shadow-2xl h-full"
-                      style={{ background: plan.gradient, boxShadow: plan.highlight ? "0 8px 40px rgba(129,140,248,0.25)" : "0 8px 40px rgba(139,92,246,0.2)" }}
-                    >
-                      <div className="glass rounded-[14px] p-6 sm:p-7 h-full flex flex-col">
-                        <PlanBody plan={plan} cta={cta} />
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="glass rounded-2xl border border-[color:var(--glass-border)] p-6 sm:p-7 flex flex-col h-full hover:border-violet-500/30 transition-all duration-300">
-                      <PlanBody plan={plan} cta={cta} />
-                    </div>
-                  )}
-                </m.div>
-              );
-            })}
+                <ul className="mt-8 space-y-3 border-t border-default pt-6">
+                  {plan.features.map((f) => (
+                    <li key={f.label} className="flex items-start gap-3 text-sm">
+                      {f.value ? (
+                        <Check className="h-4 w-4 mt-0.5 text-base-fg shrink-0" />
+                      ) : (
+                        <Minus className="h-4 w-4 mt-0.5 text-subtle-fg shrink-0" />
+                      )}
+                      <span
+                        className={`flex-1 ${
+                          f.value ? "text-base-fg" : "text-subtle-fg line-through"
+                        }`}
+                      >
+                        {f.label}
+                      </span>
+                      {f.value && (
+                        <span className="text-xs font-medium text-muted-fg shrink-0 tabular-nums">
+                          {f.value}
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            );
+          })}
+        </div>
+
+        <p className="mt-6 text-center text-xs text-subtle-fg">
+          Bank transfer · Reviewed within 24 hours · Cancel anytime
+        </p>
+      </section>
+
+      <section className="border-t border-default">
+        <div className="container-page section grid grid-cols-1 lg:grid-cols-12 gap-12">
+          <div className="lg:col-span-4">
+            <p className="eyebrow">FAQ</p>
+            <h2
+              className="mt-4 font-serif text-4xl sm:text-5xl leading-tight tracking-tight"
+              style={{ fontFamily: "var(--font-serif)" }}
+            >
+              Common questions.
+            </h2>
+            <p className="mt-4 text-muted-fg max-w-md">
+              Still curious? Drop us a note from the contact page and we&rsquo;ll
+              get back to you.
+            </p>
           </div>
 
-          {/* ── Feature comparison table ── */}
-          <m.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5, duration: 0.55 }}
-            className="mt-16"
-          >
-            <h2 className="text-xl font-extrabold text-center text-[color:var(--glass-text)] mb-6">Full feature comparison</h2>
-            <div className="glass rounded-2xl border border-[color:var(--glass-border)] overflow-hidden">
-              <div className="grid grid-cols-4 text-xs font-bold text-[color:var(--glass-muted)] px-5 py-3.5 border-b border-[color:var(--glass-border)] bg-white/3">
-                <span>Feature</span>
-                <span className="text-center">Free</span>
-                <span className="text-center text-sky-400">Standard</span>
-                <span className="text-center text-violet-400">Premium</span>
-              </div>
-              {COMPARISON.map((row) => (
-                <div key={row.label} className="grid grid-cols-4 items-center px-5 py-3.5 border-b border-[color:var(--glass-border)] last:border-0 text-sm hover:bg-white/3 transition">
-                  <span className="flex items-center gap-2 font-medium text-[color:var(--glass-text)]">
-                    <span>{row.icon}</span> {row.label}
+          <div className="lg:col-span-8 border-t border-default">
+            {FAQS.map(({ q, a }) => (
+              <details key={q} className="group py-6 border-b border-default">
+                <summary className="cursor-pointer list-none flex items-start justify-between gap-6">
+                  <h3 className="text-lg font-medium tracking-tight text-base-fg">
+                    {q}
+                  </h3>
+                  <span className="text-2xl leading-none text-subtle-fg group-open:hidden">
+                    +
                   </span>
-                  <span className="text-center text-[color:var(--glass-muted)] text-xs">{row.free}</span>
-                  <span className="text-center text-xs font-semibold text-sky-400">{row.standard}</span>
-                  <span className="text-center text-xs font-semibold text-violet-400">{row.premium}</span>
-                </div>
-              ))}
-            </div>
-          </m.div>
-
-          {/* ── Trust badges ── */}
-          <m.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.65 }}
-            className="mt-10 flex flex-wrap items-center justify-center gap-6"
-          >
-            {[
-              { icon: Shield,     label: "Bank-grade security"   },
-              { icon: RefreshCcw, label: "Cancel anytime"        },
-              { icon: Star,       label: "Reviewed within 24h"   },
-              { icon: Zap,        label: "Instant on approval"   },
-            ].map(({ icon: Icon, label }) => (
-              <div key={label} className="flex items-center gap-2 text-sm text-[color:var(--glass-muted)]">
-                <Icon className="h-4 w-4 text-violet-500 shrink-0" />
-                {label}
-              </div>
+                  <span className="hidden text-2xl leading-none text-subtle-fg group-open:inline">
+                    −
+                  </span>
+                </summary>
+                <p
+                  className="mt-3 text-base text-muted-fg leading-relaxed max-w-prose"
+                  dangerouslySetInnerHTML={{ __html: a }}
+                />
+              </details>
             ))}
-          </m.div>
+          </div>
+        </div>
+      </section>
 
-          {/* ── Payment method note ── */}
-          <m.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.7 }}
-            className="mt-10 glass rounded-2xl border border-amber-500/20 bg-amber-500/5 p-5 flex items-start gap-4 max-w-3xl mx-auto"
-          >
-            <div className="w-10 h-10 rounded-xl bg-amber-500/10 flex items-center justify-center shrink-0">
-              <span className="text-xl">🏦</span>
-            </div>
-            <div>
-              <p className="text-sm font-bold text-[color:var(--glass-text)] mb-1">Bank Transfer Payment</p>
-              <p className="text-xs text-[color:var(--glass-muted)] leading-relaxed">
-                We currently accept payments via bank transfer only. After selecting a plan, you&apos;ll see complete bank details
-                and upload your payment proof. Our team reviews and activates your plan within 24 hours.
-              </p>
-            </div>
-          </m.div>
-
-          {/* ── FAQ ── */}
-          <m.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.75 }}
-            className="mt-16 max-w-3xl mx-auto"
-          >
-            <h2 className="text-2xl font-extrabold text-center text-[color:var(--glass-text)] mb-6">
-              Frequently asked questions
-            </h2>
-            <div className="flex flex-col gap-3">
-              {FAQS.map((faq) => (
-                <details key={faq.q} className="glass rounded-2xl border border-[color:var(--glass-border)] group">
-                  <summary className="flex items-center justify-between gap-4 px-5 py-4 cursor-pointer list-none select-none">
-                    <span className="text-sm font-semibold text-[color:var(--glass-text)]">{faq.q}</span>
-                    <svg className="faq-chevron h-4 w-4 shrink-0 text-violet-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                    </svg>
-                  </summary>
-                  <p className="px-5 pb-4 text-sm text-[color:var(--glass-muted)] leading-relaxed border-t border-[color:var(--glass-border)] pt-3">
-                    {faq.a}
-                  </p>
-                </details>
-              ))}
-            </div>
-          </m.div>
-
-          {/* ── Bottom CTA ── */}
-          <m.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.85 }}
-            className="mt-14 relative overflow-hidden glass rounded-2xl p-8 border border-[color:var(--glass-border)] text-center"
-          >
-            <div className="absolute inset-0 -z-10 opacity-15 bg-gradient-to-br from-violet-500 via-transparent to-sky-500 rounded-2xl" />
-            <h2 className="text-xl font-bold text-[color:var(--glass-text)]">Not sure which plan fits?</h2>
-            <p className="mt-2 text-sm text-[color:var(--glass-muted)]">
-              Start on Free — no payment required. Upgrade the moment you need more.
+      <section className="container-page section">
+        <div className="card card-padded flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div>
+            <h3
+              className="font-serif text-2xl sm:text-3xl leading-tight tracking-tight"
+              style={{ fontFamily: "var(--font-serif)" }}
+            >
+              Start with free. Always.
+            </h3>
+            <p className="mt-2 text-sm text-muted-fg max-w-xl">
+              No credit card. No trial countdown. Move up when it&rsquo;s
+              actually useful.
             </p>
-            <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
-              <Link
-                href={user ? "/upload" : "/signup"}
-                className="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-500"
-              >
-                {user ? "Go to Dashboard" : "Start for free"} <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/features"
-                className="inline-flex items-center gap-2 rounded-xl border border-[color:var(--glass-border)] bg-[color:var(--glass-bg)] px-6 py-2.5 text-sm font-semibold text-[color:var(--glass-text)] transition hover:opacity-80"
-              >
-                See all features
-              </Link>
-            </div>
-          </m.div>
-
+          </div>
+          <Link href={user ? "/upload" : "/signup"} className="btn btn-accent btn-lg shrink-0">
+            {user ? "Open dashboard" : "Create your account"}
+            <ArrowUpRight className="h-4 w-4" />
+          </Link>
         </div>
-      </main>
-    </MotionProvider>
-  );
-}
-
-function PlanBody({ plan, cta }) {
-  return (
-    <>
-      <div>
-        <span className="text-[10px] font-black tracking-widest uppercase text-[color:var(--glass-muted)]">{plan.name}</span>
-        <div className="mt-1.5 flex items-end gap-1">
-          <span className="text-3xl sm:text-4xl font-extrabold text-[color:var(--glass-text)]">{plan.price}</span>
-          <span className="mb-1 text-sm text-[color:var(--glass-muted)]">/ {plan.period}</span>
-        </div>
-        <p className="mt-2 text-sm text-[color:var(--glass-muted)] leading-relaxed">{plan.desc}</p>
-      </div>
-
-      <div className="my-5 h-px bg-[color:var(--glass-border)]" />
-
-      <ul className="flex-1 flex flex-col gap-2.5">
-        {plan.features.map((f) => (
-          <li key={f.label} className="flex items-start gap-3">
-            {f.ok ? (
-              <Check className="h-4 w-4 shrink-0 mt-0.5 text-emerald-400" />
-            ) : (
-              <X className="h-4 w-4 shrink-0 mt-0.5 text-[color:var(--glass-muted)] opacity-30" />
-            )}
-            <span className={`text-sm ${f.ok ? "text-[color:var(--glass-text)]" : "text-[color:var(--glass-muted)] opacity-50"}`}>
-              {f.label}
-              {f.ok && f.value && (
-                <span className="ml-1.5 text-xs font-semibold text-violet-400">— {f.value}</span>
-              )}
-            </span>
-          </li>
-        ))}
-      </ul>
-
-      <div className="mt-7">
-        <Link
-          href={cta.href}
-          className={`flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold transition-all duration-300 ${
-            plan.gradient
-              ? "text-white shadow-lg hover:opacity-90 hover:shadow-xl"
-              : "border border-[color:var(--glass-border)] bg-[color:var(--glass-bg)] text-[color:var(--glass-text)] hover:bg-white/10"
-          }`}
-          style={plan.gradient ? { background: plan.gradient } : undefined}
-        >
-          {cta.label} <ArrowRight className="h-4 w-4" />
-        </Link>
-      </div>
+      </section>
     </>
   );
 }

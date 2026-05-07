@@ -1,45 +1,48 @@
 "use client";
 
 import { useState } from "react";
-import MotionProvider, { m } from "../components/MotionProvider";
 import { useSession } from "../components/SessionProvider";
-import {
-  CheckCircleIcon,
-  ChatBubbleBottomCenterTextIcon,
-  SparklesIcon,
-} from "@heroicons/react/24/outline";
+import { CheckCircle2, Star, Sparkles } from "lucide-react";
 
 const CATEGORIES = [
-  { value: "text",    label: "Text Verification" },
-  { value: "image",   label: "Image Verification" },
-  { value: "video",   label: "Video Verification" },
-  { value: "chatbot", label: "AI Chatbot" },
-  { value: "general", label: "General App" },
+  { value: "general", label: "General" },
+  { value: "text",    label: "Text verification" },
+  { value: "image",   label: "Image verification" },
+  { value: "video",   label: "Video verification" },
+  { value: "chatbot", label: "Assistant" },
 ];
 
 function StarPicker({ value, onChange }) {
   const [hovered, setHovered] = useState(0);
   const labels = ["", "Poor", "Fair", "Good", "Great", "Excellent"];
   return (
-    <div className="flex flex-col items-center gap-2">
-      <div className="flex gap-2">
-        {[1, 2, 3, 4, 5].map((n) => (
-          <button
-            key={n}
-            type="button"
-            onMouseEnter={() => setHovered(n)}
-            onMouseLeave={() => setHovered(0)}
-            onClick={() => onChange(n)}
-            className="text-4xl transition-all duration-100 hover:scale-110 focus:outline-none leading-none"
-          >
-            <span className={(hovered || value) >= n ? "text-amber-400 drop-shadow-sm" : "text-[color:var(--glass-muted)] opacity-25"}>
-              ★
-            </span>
-          </button>
-        ))}
+    <div className="flex flex-col items-start gap-3">
+      <div className="flex gap-1.5">
+        {[1, 2, 3, 4, 5].map((n) => {
+          const filled = (hovered || value) >= n;
+          return (
+            <button
+              key={n}
+              type="button"
+              onMouseEnter={() => setHovered(n)}
+              onMouseLeave={() => setHovered(0)}
+              onClick={() => onChange(n)}
+              className="rounded-md p-1 hover:bg-surface-2 transition-colors"
+              aria-label={`${n} star`}
+            >
+              <Star
+                className="h-6 w-6"
+                style={{
+                  color: filled ? "var(--warning)" : "var(--text-subtle)",
+                  fill: filled ? "var(--warning)" : "none",
+                }}
+              />
+            </button>
+          );
+        })}
       </div>
-      <p className={`text-sm font-bold transition-all ${(hovered || value) ? "text-amber-400" : "text-[color:var(--glass-muted)] opacity-0"}`}>
-        {labels[hovered || value] || "—"}
+      <p className="text-sm text-muted-fg">
+        {labels[hovered || value] || "Tap a star"}
       </p>
     </div>
   );
@@ -55,8 +58,12 @@ export default function FeedbackPage() {
   const [error,     setError]     = useState("");
 
   const handleSubmit = async () => {
-    if (!rating) { setError("Please select a star rating."); return; }
-    setError(""); setLoading(true);
+    if (!rating) {
+      setError("Pick a star rating first.");
+      return;
+    }
+    setError("");
+    setLoading(true);
     try {
       const res = await fetch("/api/feedback", {
         method: "POST",
@@ -65,150 +72,141 @@ export default function FeedbackPage() {
           rating,
           comment,
           verificationType: category,
-          resultLabel:      "UNCERTAIN",
-          confidence:       0,
+          resultLabel: "UNCERTAIN",
+          confidence: 0,
         }),
       });
-      if (res.ok) { setDone(true); }
-      else { const d = await res.json(); setError(d.error || "Failed to submit. Please try again."); }
-    } catch { setError("Network error. Please try again."); }
-    finally { setLoading(false); }
+      if (res.ok) setDone(true);
+      else {
+        const d = await res.json();
+        setError(d.error || "Couldn’t submit. Please try again.");
+      }
+    } catch {
+      setError("Network error. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <MotionProvider>
-      <div className="p-4 sm:p-6 max-w-2xl mx-auto w-full">
-
-        {/* Header */}
-        <m.div
-          initial={{ opacity: 0, y: -16 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-8 flex items-center gap-3"
+    <div className="container-page py-10 max-w-2xl">
+      <div className="mb-8">
+        <p className="eyebrow">Feedback</p>
+        <h1
+          className="mt-3 font-serif text-4xl sm:text-5xl tracking-tight leading-tight"
+          style={{ fontFamily: "var(--font-serif)" }}
         >
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 to-cyan-500 flex items-center justify-center shadow-lg shadow-sky-400/25">
-            <ChatBubbleBottomCenterTextIcon className="w-5 h-5 text-white" />
-          </div>
-          <div>
-            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[color:var(--glass-text)]">
-              Share Feedback
-            </h1>
-            <p className="text-sm text-[color:var(--glass-muted)] mt-0.5">
-              Help us improve Sadaqat — your input matters.
-            </p>
-          </div>
-        </m.div>
+          Tell us what you think.
+        </h1>
+        <p className="mt-3 text-muted-fg">
+          A real human reads every submission. It directly shapes what we build next.
+        </p>
+      </div>
 
-        {done ? (
-          <m.div
-            initial={{ opacity: 0, scale: 0.92 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ type: "spring", stiffness: 120 }}
-            className="glass rounded-3xl border border-emerald-500/30 bg-emerald-500/5 p-10 flex flex-col items-center text-center gap-4"
+      {done ? (
+        <div className="card card-padded text-center py-12">
+          <CheckCircle2
+            className="mx-auto h-10 w-10"
+            style={{ color: "var(--success)" }}
+          />
+          <h2
+            className="mt-5 font-serif text-3xl leading-tight tracking-tight"
+            style={{ fontFamily: "var(--font-serif)" }}
           >
-            <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 flex items-center justify-center">
-              <CheckCircleIcon className="w-8 h-8 text-emerald-400" />
-            </div>
-            <h2 className="text-xl font-extrabold text-[color:var(--glass-text)]">Thank you, {user?.username}!</h2>
-            <p className="text-sm text-[color:var(--glass-muted)] max-w-xs leading-relaxed">
-              Your feedback has been recorded. We read every submission and use it to make Sadaqat better.
-            </p>
-            <button
-              onClick={() => { setDone(false); setRating(0); setComment(""); setCategory("general"); }}
-              className="mt-2 px-6 py-2.5 rounded-xl border border-[color:var(--glass-border)] text-sm font-semibold text-[color:var(--glass-text)] hover:bg-white/10 transition"
-            >
-              Submit another
-            </button>
-          </m.div>
-        ) : (
-          <m.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="space-y-5"
+            Thank you{user?.username ? `, ${user.username}` : ""}.
+          </h2>
+          <p className="mt-3 text-muted-fg max-w-sm mx-auto">
+            Your feedback has been recorded. It really does make Sadaqat better.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setDone(false);
+              setRating(0);
+              setComment("");
+              setCategory("general");
+            }}
+            className="btn btn-secondary btn-sm mt-8"
           >
-
-            {/* Rating card */}
-            <div className="glass rounded-2xl border border-[color:var(--glass-border)] p-6 text-center">
-              <p className="text-sm font-bold text-[color:var(--glass-text)] mb-5">
-                How would you rate your overall experience?
-              </p>
+            Send another
+          </button>
+        </div>
+      ) : (
+        <div className="space-y-5">
+          <div className="card card-padded">
+            <p className="eyebrow">Overall experience</p>
+            <div className="mt-5">
               <StarPicker value={rating} onChange={setRating} />
             </div>
+          </div>
 
-            {/* Category + comment */}
-            <div className="glass rounded-2xl border border-[color:var(--glass-border)] p-6 space-y-5">
-
-              <div>
-                <p className="text-[10px] font-bold text-[color:var(--glass-muted)] mb-2.5 uppercase tracking-widest">
-                  What are you rating?
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {CATEGORIES.map((c) => (
-                    <button
-                      key={c.value}
-                      type="button"
-                      onClick={() => setCategory(c.value)}
-                      className={`px-3 py-1.5 rounded-xl border text-xs font-semibold transition ${
-                        category === c.value
-                          ? "bg-sky-400 border-sky-400 text-white shadow-md shadow-sky-400/20"
-                          : "border-[color:var(--field-border)] bg-[color:var(--field-bg)] text-[color:var(--glass-text)] hover:bg-white/10"
-                      }`}
-                    >
-                      {c.label}
-                    </button>
-                  ))}
-                </div>
+          <div className="card card-padded space-y-5">
+            <div>
+              <label className="label">What are you rating?</label>
+              <div className="flex flex-wrap gap-2">
+                {CATEGORIES.map((c) => (
+                  <button
+                    key={c.value}
+                    type="button"
+                    onClick={() => setCategory(c.value)}
+                    className={`btn btn-sm ${
+                      category === c.value ? "btn-primary" : "btn-secondary"
+                    }`}
+                  >
+                    {c.label}
+                  </button>
+                ))}
               </div>
-
-              <div>
-                <label className="text-[10px] font-bold text-[color:var(--glass-muted)] mb-2 uppercase tracking-widest block">
-                  Comments <span className="normal-case font-normal">(optional)</span>
-                </label>
-                <textarea
-                  rows={4}
-                  value={comment}
-                  onChange={(e) => setComment(e.target.value)}
-                  maxLength={1000}
-                  placeholder="Tell us what you liked, what could be better, or anything else on your mind…"
-                  className="w-full rounded-xl border border-[color:var(--field-border)] bg-[color:var(--field-bg)] text-[color:var(--glass-text)] text-sm p-3 focus:outline-none focus:ring-2 focus:ring-sky-500 resize-none placeholder:text-[color:var(--glass-muted)]"
-                />
-                <p className="text-[10px] text-[color:var(--glass-muted)] mt-1 text-right">{comment.length} / 1000</p>
-              </div>
-
             </div>
 
-            {error && (
-              <m.p
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="text-sm text-rose-400 text-center"
-              >
-                {error}
-              </m.p>
-            )}
-
-            <button
-              onClick={handleSubmit}
-              disabled={loading || !rating}
-              className="w-full py-3 rounded-2xl bg-gradient-to-r from-sky-400 to-cyan-500 hover:opacity-90 text-white font-bold text-sm shadow-lg shadow-sky-400/25 transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              {loading ? "Submitting…" : "Submit Feedback"}
-            </button>
-
-            {/* Pro tip */}
-            <div className="glass rounded-2xl border border-[color:var(--glass-border)] p-4 flex items-start gap-3">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-violet-500 to-sky-500 flex items-center justify-center shrink-0">
-                <SparklesIcon className="w-4 h-4 text-white" />
-              </div>
-              <p className="text-xs text-[color:var(--glass-muted)] leading-relaxed">
-                You can also leave feedback directly on the verification result screen after each check —
-                it automatically attaches the result for richer context.
+            <div>
+              <label htmlFor="comment" className="label">
+                Comments <span className="text-subtle-fg font-normal">(optional)</span>
+              </label>
+              <textarea
+                id="comment"
+                rows={5}
+                value={comment}
+                maxLength={1000}
+                onChange={(e) => setComment(e.target.value)}
+                placeholder="What's on your mind?"
+                className="field"
+              />
+              <p className="mt-1.5 text-xs text-subtle-fg text-right tabular-nums">
+                {comment.length} / 1000
               </p>
             </div>
+          </div>
 
-          </m.div>
-        )}
-      </div>
-    </MotionProvider>
+          {error && (
+            <p className="text-sm" style={{ color: "var(--danger)" }}>
+              {error}
+            </p>
+          )}
+
+          <button
+            type="button"
+            onClick={handleSubmit}
+            disabled={loading || !rating}
+            className="btn btn-primary btn-lg w-full justify-center"
+          >
+            {loading ? "Sending…" : "Send feedback"}
+          </button>
+
+          <div className="card card-padded flex items-start gap-4">
+            <span
+              className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-default text-base-fg shrink-0"
+              style={{ background: "var(--surface-2)" }}
+            >
+              <Sparkles className="h-4 w-4" />
+            </span>
+            <p className="text-sm text-muted-fg leading-relaxed">
+              You can also leave feedback right after a verification result —
+              it automatically attaches the verdict for richer context.
+            </p>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

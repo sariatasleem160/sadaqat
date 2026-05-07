@@ -1,116 +1,170 @@
-import { AlertTriangle, Newspaper, Video, MessageCircle, ArrowRight } from "lucide-react";
+import Link from "next/link";
+import {
+  AlertTriangle,
+  Newspaper,
+  Video,
+  MessageCircle,
+  ArrowUpRight,
+  CheckCircle2,
+} from "lucide-react";
 
-const features = [
+export const metadata = {
+  title: "Features — Sadaqat",
+  description:
+    "Everything Sadaqat does, in plain language. Anomaly detection, fake news cross-checks, deepfake analysis and an AI assistant to explain it all.",
+};
+
+const FEATURES = [
   {
-    title: "Anomaly Detection",
-    desc: "Identifies unusual patterns in digital content to flag potential threats or inconsistencies with high accuracy.",
-    icon: AlertTriangle,
-    iconGradient: "from-orange-500 to-red-500",
-    iconBg: "bg-orange-500/10",
+    title: "Anomaly detection",
+    desc:
+      "Identify unusual patterns in digital content — flag inconsistencies before they spread.",
+    Icon: AlertTriangle,
   },
   {
-    title: "Fake News Check",
-    desc: "Analyzes news articles and social media posts to verify facts and detect misleading or fabricated information.",
-    icon: Newspaper,
-    iconGradient: "from-blue-500 to-cyan-500",
-    iconBg: "bg-blue-500/10",
+    title: "Fake news cross-check",
+    desc:
+      "Verify articles and posts against Wikipedia and live news headlines, not gut feel.",
+    Icon: Newspaper,
   },
   {
-    title: "Deep Fake Detection",
-    desc: "Uses cutting-edge AI to detect manipulated videos and images, protecting you from deceptive media.",
-    icon: Video,
-    iconGradient: "from-violet-500 to-purple-600",
-    iconBg: "bg-violet-500/10",
+    title: "Deepfake analysis",
+    desc:
+      "Detect manipulated images and video. Coming next — image is in beta, video in development.",
+    Icon: Video,
   },
   {
-    title: "Chatbot Support",
-    desc: "Provides real-time assistance and guidance through our AI chatbot to help you understand verification results.",
-    icon: MessageCircle,
-    iconGradient: "from-emerald-500 to-teal-500",
-    iconBg: "bg-emerald-500/10",
+    title: "Explainer assistant",
+    desc:
+      "An AI that explains your verification result using only the data we found — never invented.",
+    Icon: MessageCircle,
   },
 ];
 
-const capabilities = [
-  { value: "3+", label: "Content Types", sub: "Text · Image · Video" },
-  { value: "4", label: "Analysis Stages", sub: "Upload → Scan → Score → Explain" },
-  { value: "AI", label: "Powered Verdict", sub: "With confidence score" },
+const PRINCIPLES = [
+  {
+    title: "Source-grounded",
+    body: "Every verdict is paired with the actual sources we relied on. You can click through and check.",
+  },
+  {
+    title: "Conservative",
+    body: "If we cannot determine something, we say 'unverified' instead of guessing.",
+  },
+  {
+    title: "Multi-format",
+    body: "Text today; images and video on the roadmap with the same explainable approach.",
+  },
 ];
 
 export default function FeaturesPage() {
   return (
-    <main className="min-h-screen">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 py-12 sm:py-20">
-
-        {/* Header */}
-        <div className="mx-auto max-w-3xl text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[color:var(--glass-border)] bg-[color:var(--glass-bg)] px-3 py-1.5 text-xs font-semibold text-[color:var(--glass-text)] shadow-sm">
-            <span className="h-1.5 w-1.5 rounded-full bg-violet-500 animate-pulse" />
-            Sadaqat • Features
-          </div>
-          <h1 className="mt-5 text-4xl sm:text-5xl font-extrabold tracking-tight text-[color:var(--glass-text)] leading-tight">
-            Built for modern{" "}
-            <span className="text-gradient">misinformation defense</span>
+    <>
+      <section className="container-page pt-20 pb-16 md:pt-28 md:pb-20">
+        <div className="max-w-2xl">
+          <p className="eyebrow fade-up">Features</p>
+          <h1
+            className="fade-up-1 mt-5 font-serif text-4xl sm:text-5xl md:text-6xl leading-[1.05] tracking-tight"
+            style={{ fontFamily: "var(--font-serif)" }}
+          >
+            Built for clarity, <span className="italic text-muted-fg">not noise.</span>
           </h1>
-          <p className="mt-4 text-base text-[color:var(--glass-muted)] max-w-xl mx-auto">
-            Fast checks, clear explanations, and a workflow designed for real users — without the noise.
+          <p className="fade-up-2 mt-5 text-lg leading-relaxed text-muted-fg">
+            Sadaqat does a small set of things — and does them transparently.
+            Everything you see comes with the reasoning behind it.
           </p>
         </div>
+      </section>
 
-        {/* Capability pills */}
-        <div className="mt-12 grid grid-cols-3 gap-3 sm:gap-5 max-w-2xl mx-auto">
-          {capabilities.map((c) => (
-            <div key={c.label} className="glass rounded-2xl p-4 sm:p-5 text-center border border-[color:var(--glass-border)]">
-              <div className="text-2xl sm:text-3xl font-extrabold text-gradient leading-none">{c.value}</div>
-              <div className="mt-1.5 text-xs sm:text-sm font-semibold text-[color:var(--glass-text)]">{c.label}</div>
-              <div className="mt-0.5 text-[10px] sm:text-xs text-[color:var(--glass-muted)] hidden sm:block">{c.sub}</div>
-            </div>
+      <section className="container-page pb-16 md:pb-24">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-default border border-default rounded-xl overflow-hidden">
+          {FEATURES.map(({ title, desc, Icon }) => (
+            <article
+              key={title}
+              className="bg-surface p-7 sm:p-8 hover:bg-surface-2 transition-colors"
+            >
+              <span
+                className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-default text-base-fg"
+                style={{ background: "var(--surface-2)" }}
+              >
+                <Icon className="h-4 w-4" />
+              </span>
+              <h2
+                className="mt-6 font-serif text-2xl leading-tight tracking-tight text-base-fg"
+                style={{ fontFamily: "var(--font-serif)" }}
+              >
+                {title}
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-muted-fg">{desc}</p>
+            </article>
           ))}
         </div>
+      </section>
 
-        {/* Feature cards */}
-        <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-5">
-          {features.map((f) => (
-            <div
-              key={f.title}
-              className="group glass rounded-2xl p-7 shadow-lg border border-[color:var(--glass-border)] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl"
+      <section className="border-t border-default">
+        <div className="container-page section grid grid-cols-1 lg:grid-cols-12 gap-12">
+          <div className="lg:col-span-5">
+            <p className="eyebrow">Principles</p>
+            <h2
+              className="mt-4 font-serif text-4xl sm:text-5xl leading-tight tracking-tight"
+              style={{ fontFamily: "var(--font-serif)" }}
             >
-              {/* Icon */}
-              <div className={`inline-flex items-center justify-center rounded-xl ${f.iconBg} p-2 mb-5`}>
-                <div className={`bg-gradient-to-br ${f.iconGradient} rounded-lg p-2.5 shadow-sm`}>
-                  <f.icon className="h-5 w-5 text-white" />
+              How we decide what to ship.
+            </h2>
+            <p className="mt-4 text-muted-fg">
+              These three rules sit above everything Sadaqat builds. They are
+              the easiest way to understand the product.
+            </p>
+          </div>
+          <div className="lg:col-span-7 space-y-8">
+            {PRINCIPLES.map((p, i) => (
+              <div key={p.title} className="flex gap-5">
+                <span
+                  className="font-serif text-3xl leading-none tabular-nums text-subtle-fg shrink-0 w-12"
+                  style={{ fontFamily: "var(--font-serif)" }}
+                >
+                  0{i + 1}
+                </span>
+                <div className="border-l border-default pl-6">
+                  <h3
+                    className="font-serif text-2xl leading-tight tracking-tight text-base-fg"
+                    style={{ fontFamily: "var(--font-serif)" }}
+                  >
+                    {p.title}
+                  </h3>
+                  <p className="mt-3 text-sm text-muted-fg leading-relaxed">
+                    {p.body}
+                  </p>
                 </div>
               </div>
-
-              <h3 className="text-xl font-bold text-[color:var(--glass-text)]">{f.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-[color:var(--glass-muted)]">{f.desc}</p>
-
-              <div className="mt-5 flex items-center gap-1.5 text-xs font-semibold text-violet-500 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                Explore <ArrowRight className="h-3.5 w-3.5" />
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* CTA */}
-        <div className="mt-10 glass rounded-2xl p-7 border border-[color:var(--glass-border)] shadow-lg">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-              <div className="text-lg font-bold text-[color:var(--glass-text)]">Ready to verify content?</div>
-              <div className="mt-1 text-sm text-[color:var(--glass-muted)]">
-                Upload your content and get an explainable AI verdict in seconds.
-              </div>
-            </div>
-            <a
-              href="/upload/content"
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-500"
-            >
-              Go to upload <ArrowRight className="h-4 w-4" />
-            </a>
+            ))}
           </div>
         </div>
+      </section>
 
-      </div>
-    </main>
+      <section className="container-page section">
+        <div className="card card-padded flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div>
+            <h3
+              className="font-serif text-2xl sm:text-3xl leading-tight tracking-tight"
+              style={{ fontFamily: "var(--font-serif)" }}
+            >
+              Try it on something you&rsquo;ve seen today.
+            </h3>
+            <p className="mt-2 text-sm text-muted-fg max-w-xl">
+              Free tier includes 10 text verifications per day. No card, no signup wall.
+            </p>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-3 shrink-0">
+            <Link href="/upload/content" className="btn btn-accent btn-lg">
+              Verify content
+              <ArrowUpRight className="h-4 w-4" />
+            </Link>
+            <Link href="/working" className="btn btn-secondary btn-lg">
+              See how it works
+            </Link>
+          </div>
+        </div>
+      </section>
+    </>
   );
 }

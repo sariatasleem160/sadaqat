@@ -1,9 +1,16 @@
 export default function Loading() {
   return (
-    <div className="min-h-screen flex items-center justify-center">
+    <div className="min-h-[calc(100vh-var(--nav-h))] flex items-center justify-center">
       <div className="flex flex-col items-center gap-4">
-        <div className="w-12 h-12 border-4 border-violet-600 border-t-transparent rounded-full animate-spin" />
-        <p className="text-sm text-[color:var(--glass-muted)]">Loading...</p>
+        <div
+          className="h-8 w-8 rounded-full border-2 animate-spin"
+          style={{
+            borderColor: "var(--border-strong)",
+            borderTopColor: "var(--text)",
+          }}
+          aria-hidden="true"
+        />
+        <p className="text-sm text-muted-fg">Loading…</p>
       </div>
     </div>
   );

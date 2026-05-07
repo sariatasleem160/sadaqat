@@ -1,8 +1,15 @@
 "use client";
 
-import { AnimatePresence, m } from "../app/components/MotionProvider";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { MessageSquare, Send, Trash2, X, History, Plus, ChevronLeft, MessageCircle } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import {
+  MessageSquare,
+  Send,
+  Trash2,
+  X,
+  History as HistoryIcon,
+  Plus,
+  MessageCircle,
+} from "lucide-react";
 
 function getMode(verificationResult) {
   return verificationResult ? "explainer" : "guide";
@@ -10,29 +17,25 @@ function getMode(verificationResult) {
 
 function initialBotMessage(verificationResult) {
   if (!verificationResult) {
-    return "Guide mode.\nWhat do you want to verify? Text / Image / Video";
+    return "Hi — I’m the Sadaqat assistant.\n\nWhat would you like to verify? Text, image, or video?";
   }
-
   const label = verificationResult.label ?? "UNKNOWN";
-  const confidence =
+  const conf =
     typeof verificationResult.confidence === "number"
       ? Math.round(verificationResult.confidence)
-      : "N/A";
-
+      : "—";
   const reasons = Array.isArray(verificationResult.explanation)
     ? verificationResult.explanation.filter(Boolean).slice(0, 6)
     : [];
-
   return (
-    `Explainer mode: Latest result is ${label} ${confidence}%.\n\n` +
+    `Latest result: ${label} ${conf}%.\n\n` +
     (reasons.length
-      ? "Top reasons:\n" + reasons.map((r) => `- ${r}`).join("\n")
-      : "No explanation details were provided in the verification payload.") +
-    "\n\nAsk me anything about this result (I will only use the provided verification data)."
+      ? "Top reasons:\n" + reasons.map((r) => `• ${r}`).join("\n")
+      : "No reasoning was recorded for this verification.") +
+    "\n\nAsk me anything about this result — I’ll only use the data we already have."
   );
 }
 
-// API interaction
 async function sendToApi({ message, verificationResult, chatId }) {
   const res = await fetch("/api/chat", {
     method: "POST",
@@ -43,7 +46,6 @@ async function sendToApi({ message, verificationResult, chatId }) {
       chatId,
     }),
   });
-
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const reply = typeof data?.reply === "string" ? data.reply : "Request failed.";
@@ -73,10 +75,15 @@ function MessageBubble({ role, text }) {
   return (
     <div className={`flex ${isUser ? "justify-end" : "justify-start"}`}>
       <div
-        className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-3 py-2 text-sm leading-relaxed shadow-sm ${isUser
-            ? "bg-gradient-to-r from-violet-600 to-sky-600 text-white"
-            : "bg-[color:var(--field-bg)] border border-[color:var(--field-border)] text-[color:var(--glass-text)]"
-          }`}
+        className={`max-w-[85%] whitespace-pre-wrap rounded-lg px-3.5 py-2.5 text-sm leading-relaxed border ${
+          isUser
+            ? "border-transparent"
+            : "border-default text-base-fg"
+        }`}
+        style={{
+          background: isUser ? "var(--text)" : "var(--surface-2)",
+          color: isUser ? "var(--bg)" : "var(--text)",
+        }}
       >
         {text}
       </div>
@@ -84,76 +91,88 @@ function MessageBubble({ role, text }) {
   );
 }
 
-function HistoryView({ onSelect, onNewChat, onClose, isMobile }) {
+function HistoryView({ onSelect, onNewChat, onClose, isMobile, showClose }) {
   const [chats, setChats] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchChats().then(setChats).finally(() => setLoading(false));
+    fetchChats()
+      .then(setChats)
+      .finally(() => setLoading(false));
   }, []);
 
   const handleDelete = async (e, id) => {
     e.stopPropagation();
     if (!confirm("Delete this chat?")) return;
-    setChats(prev => prev.filter(c => c._id !== id));
+    setChats((prev) => prev.filter((c) => c._id !== id));
     await deleteChatApi(id);
   };
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center justify-between border-b border-[color:var(--glass-border)] px-4 py-3">
-        <h3 className="font-semibold text-[color:var(--glass-text)]">Chat History</h3>
-
+      <div className="flex items-center justify-between border-b border-default px-4 py-3">
+        <h3 className="text-sm font-semibold text-base-fg">Conversation history</h3>
         <div className="flex gap-2">
-          <button
-            onClick={onNewChat}
-            className="rounded-lg bg-violet-600 px-2 py-1 text-xs font-semibold text-white hover:bg-violet-500"
-          >
-            + New
+          <button onClick={onNewChat} className="btn btn-secondary btn-sm">
+            <Plus className="h-3.5 w-3.5" /> New
           </button>
-
-          {isMobile && (
-            <button onClick={onClose} className="p-1 hover:bg-white/10 rounded">
-              <X size={18} className="text-[color:var(--glass-text)]" />
+          {(isMobile || showClose) && (
+            <button
+              onClick={onClose}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-default text-muted-fg hover:text-base-fg hover:bg-surface-2 transition-colors"
+              aria-label="Close"
+              title="Close"
+            >
+              <X className="h-4 w-4" />
             </button>
           )}
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-2 space-y-2">
+      <div className="flex-1 overflow-y-auto p-2">
         {loading ? (
-          <div className="text-center p-4 text-sm text-[color:var(--glass-muted)]">Loading...</div>
+          <p className="px-3 py-4 text-sm text-subtle-fg">Loading…</p>
         ) : chats.length === 0 ? (
-          <div className="text-center p-4 text-sm text-[color:var(--glass-muted)]">No details found.</div>
+          <p className="px-3 py-4 text-sm text-subtle-fg">No conversations yet.</p>
         ) : (
-          chats.map(chat => (
-            <div
-              key={chat._id}
-              onClick={() => onSelect(chat._id)}
-              className="group flex cursor-pointer items-center justify-between rounded-xl p-3 hover:bg-white/5 border border-transparent hover:border-[color:var(--glass-border)] transition"
-            >
-              <div className="flex items-center gap-3 overflow-hidden">
-                <MessageCircle size={18} className="text-violet-500 shrink-0" />
-                <div className="flex flex-col overflow-hidden">
-                  <span className="truncate text-sm font-medium text-[color:var(--glass-text)]">{chat.title || "New Chat"}</span>
-                  <span className="text-[10px] text-[color:var(--glass-muted)]">{new Date(chat.updatedAt || chat.createdAt).toLocaleDateString()}</span>
-                </div>
-              </div>
-              <button
-                onClick={(e) => handleDelete(e, chat._id)}
-                className="opacity-0 group-hover:opacity-100 p-1.5 hover:bg-red-500/20 hover:text-red-500 rounded text-[color:var(--glass-muted)] transition"
-              >
-                <Trash2 size={14} />
-              </button>
-            </div>
-          ))
+          <ul className="space-y-0.5">
+            {chats.map((chat) => (
+              <li key={chat._id}>
+                <button
+                  type="button"
+                  onClick={() => onSelect(chat._id)}
+                  className="group w-full flex items-center justify-between gap-3 rounded-md px-3 py-2 text-left hover:bg-surface-2 transition-colors"
+                >
+                  <span className="flex items-center gap-3 min-w-0">
+                    <MessageCircle className="h-4 w-4 text-subtle-fg shrink-0" />
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-medium text-base-fg">
+                        {chat.title || "Untitled"}
+                      </span>
+                      <span className="block text-xs text-subtle-fg">
+                        {new Date(chat.updatedAt || chat.createdAt).toLocaleDateString()}
+                      </span>
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={(e) => handleDelete(e, chat._id)}
+                    className="opacity-0 group-hover:opacity-100 inline-flex h-7 w-7 items-center justify-center rounded-md text-subtle-fg hover:text-base-fg hover:bg-surface"
+                    aria-label="Delete chat"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </button>
+              </li>
+            ))}
+          </ul>
         )}
       </div>
     </div>
   );
 }
 
-function Panel({ verificationResult, onClose, isMobile }) {
+function Panel({ verificationResult, onClose, isMobile, showClose }) {
   const [view, setView] = useState("chat"); // 'chat' | 'history'
   const [chatId, setChatId] = useState(null);
 
@@ -167,27 +186,20 @@ function Panel({ verificationResult, onClose, isMobile }) {
   const [loading, setLoading] = useState(false);
   const listRef = useRef(null);
 
-  // If verification context changes, ideally we prompt user or start fresh.
-  // But if we are in a specific historic chat, we shouldn't just overwrite it unless user requests.
-  // For now, let's keep the existing behavior: reset if no active chat.
   useEffect(() => {
     if (!chatId) {
       setMessages([{ role: "bot", text: initialBotMessage(verificationResult) }]);
     }
   }, [verificationResult, chatId]);
 
-  // Fetch chat if ID set
   useEffect(() => {
     if (chatId) {
       setLoading(true);
       fetchChatDetails(chatId)
-        .then(data => {
+        .then((data) => {
           if (data && data.messages) setMessages(data.messages);
         })
-        .catch(err => {
-          console.error(err);
-          setChatId(null); // fallback
-        })
+        .catch(() => setChatId(null))
         .finally(() => setLoading(false));
     }
   }, [chatId]);
@@ -201,27 +213,23 @@ function Panel({ verificationResult, onClose, isMobile }) {
     if (!msg || loading) return;
     setInput("");
     setLoading(true);
-
-    // Optimistic UI
-    const tempParams = { role: "user", text: msg, createdAt: new Date() };
-    setMessages((prev) => [...prev, tempParams]);
+    setMessages((prev) => [...prev, { role: "user", text: msg, createdAt: new Date() }]);
 
     try {
       const { reply, chatId: newId } = await sendToApi({
         message: msg,
         verificationResult,
-        chatId
+        chatId,
       });
-
-      if (newId && !chatId) {
-        setChatId(newId);
-      }
-
-      setMessages((prev) => [...prev, { role: "bot", text: reply, createdAt: new Date() }]);
-    } catch (e) {
+      if (newId && !chatId) setChatId(newId);
       setMessages((prev) => [
         ...prev,
-        { role: "bot", text: "Error: Could not send message." },
+        { role: "bot", text: reply, createdAt: new Date() },
+      ]);
+    } catch {
+      setMessages((prev) => [
+        ...prev,
+        { role: "bot", text: "Sorry — I couldn’t send that message. Try again?" },
       ]);
     } finally {
       setLoading(false);
@@ -237,54 +245,55 @@ function Panel({ verificationResult, onClose, isMobile }) {
   if (view === "history") {
     return (
       <HistoryView
-        onSelect={(id) => { setChatId(id); setView("chat"); }}
+        onSelect={(id) => {
+          setChatId(id);
+          setView("chat");
+        }}
         onNewChat={startNewChat}
         onClose={onClose}
         isMobile={isMobile}
+        showClose={showClose}
       />
     );
   }
 
   return (
-    <div className="flex h-full flex-col bg-transparent">
+    <div className="flex h-full flex-col">
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-[color:var(--glass-border)] px-4 py-3">
-        <div className="flex items-center gap-2 overflow-hidden">
+      <div className="flex items-center justify-between border-b border-default px-4 py-3">
+        <div className="flex items-center gap-3 min-w-0">
           {chatId && (
             <button
-              onClick={() => setChatId(null)} // simplistic "back" to new chat or history?
-              className="p-1 hover:bg-white/10 rounded mr-1"
-              title="Start New / Reset"
+              onClick={startNewChat}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-default text-muted-fg hover:text-base-fg hover:bg-surface-2"
+              aria-label="New chat"
+              title="Start new"
             >
-              <Plus size={16} className="text-[color:var(--glass-text)]" />
+              <Plus className="h-3.5 w-3.5" />
             </button>
           )}
-
           <div className="min-w-0">
-            <div className="text-sm font-semibold text-[color:var(--glass-text)] truncate">
-              VerifyBot
-            </div>
-            <div className="mt-0.5 inline-flex items-center rounded-full bg-violet-600/15 px-2 py-0.5 text-[10px] font-semibold text-violet-700">
-              {badge}
-            </div>
+            <p className="text-sm font-semibold text-base-fg truncate">Sadaqat assistant</p>
+            <p className="text-xs text-subtle-fg">{badge}</p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
           <button
-            onClick={() => setView("history")}
-            className="inline-flex items-center gap-1 rounded-lg border border-[color:var(--field-border)] bg-[color:var(--field-bg)] px-2 py-1 text-xs font-medium text-[color:var(--glass-text)] hover:bg-white/10"
             type="button"
+            onClick={() => setView("history")}
+            className="btn btn-ghost btn-sm"
           >
-            <History className="h-4 w-4" />
+            <HistoryIcon className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">History</span>
           </button>
-
-          {isMobile && (
+          {(isMobile || showClose) && (
             <button
-              onClick={onClose}
-              className="inline-flex items-center justify-center rounded-lg border border-[color:var(--field-border)] bg-[color:var(--field-bg)] p-2 text-[color:var(--glass-text)] hover:bg-white/10"
               type="button"
+              onClick={onClose}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-default text-muted-fg hover:text-base-fg hover:bg-surface-2 transition-colors"
+              aria-label="Close chat"
+              title="Close"
             >
               <X className="h-4 w-4" />
             </button>
@@ -293,17 +302,17 @@ function Panel({ verificationResult, onClose, isMobile }) {
       </div>
 
       {/* Messages */}
-      <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto p-4">
+      <div ref={listRef} className="flex-1 overflow-y-auto p-4 space-y-3 bg-app">
         {messages.map((m, idx) => (
           <MessageBubble key={idx} role={m.role} text={m.text} />
         ))}
         {loading && (
-          <div className="text-xs text-[color:var(--glass-muted)] animate-pulse">Thinking…</div>
+          <p className="text-xs text-subtle-fg">Thinking…</p>
         )}
       </div>
 
-      {/* Input */}
-      <div className="border-t border-[color:var(--glass-border)] p-3">
+      {/* Composer */}
+      <div className="border-t border-default p-3 bg-surface">
         <div className="flex items-end gap-2">
           <textarea
             value={input}
@@ -314,16 +323,19 @@ function Panel({ verificationResult, onClose, isMobile }) {
                 handleSend();
               }
             }}
-            placeholder="Type your message..."
-            className="min-h-[44px] max-h-28 flex-1 resize-none rounded-xl border border-[color:var(--field-border)] bg-[color:var(--field-bg)] px-3 py-2 text-sm text-[color:var(--glass-text)] shadow-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+            placeholder="Type a message…"
+            rows={1}
+            className="field min-h-[44px] max-h-32 flex-1 resize-none"
           />
           <button
+            type="button"
             onClick={handleSend}
             disabled={loading || !input.trim()}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-r from-violet-600 to-sky-600 text-white shadow-sm hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
-            type="button"
+            className="btn btn-primary"
+            style={{ height: "2.75rem", width: "2.75rem", padding: 0 }}
+            aria-label="Send"
           >
-            <Send className="h-5 w-5" />
+            <Send className="h-4 w-4" />
           </button>
         </div>
       </div>
@@ -332,11 +344,12 @@ function Panel({ verificationResult, onClose, isMobile }) {
 }
 
 export default function ChatWidget({ verificationResult, variant = "floating" }) {
+  const [desktopOpen, setDesktopOpen] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   if (variant === "embedded") {
     return (
-      <div className="h-full overflow-hidden rounded-3xl glass shadow-xl">
+      <div className="h-full overflow-hidden rounded-xl border border-default bg-surface">
         <Panel verificationResult={verificationResult} isMobile={false} />
       </div>
     );
@@ -344,51 +357,59 @@ export default function ChatWidget({ verificationResult, variant = "floating" })
 
   return (
     <>
-      <div className="hidden md:fixed md:right-4 md:top-20 md:z-40 md:flex md:h-[calc(100vh-6rem)] md:w-[380px] md:flex-col">
-        <div className="h-full overflow-hidden rounded-2xl glass shadow-xl">
-          <Panel verificationResult={verificationResult} isMobile={false} />
-        </div>
+      {/* Desktop pinned widget — collapsible */}
+      <div className="hidden md:block">
+        {desktopOpen ? (
+          <div className="fixed right-4 top-[calc(var(--nav-h)+1rem)] z-40 flex h-[calc(100vh-var(--nav-h)-2rem)] w-[380px]">
+            <div className="flex-1 overflow-hidden rounded-xl border border-default bg-surface shadow-xl">
+              <Panel
+                verificationResult={verificationResult}
+                isMobile={false}
+                showClose
+                onClose={() => setDesktopOpen(false)}
+              />
+            </div>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setDesktopOpen(true)}
+            className="fixed bottom-6 right-6 z-40 btn btn-primary btn-lg shadow-xl"
+            aria-label="Open assistant"
+          >
+            <MessageSquare className="h-4 w-4" />
+            Assistant
+          </button>
+        )}
       </div>
 
+      {/* Mobile FAB + sheet */}
       <div className="md:hidden">
         <button
-          onClick={() => setMobileOpen(true)}
-          className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-violet-600 to-sky-600 px-4 py-3 text-sm font-semibold text-white shadow-xl hover:opacity-95"
           type="button"
+          onClick={() => setMobileOpen(true)}
+          className="fixed bottom-5 right-5 z-40 btn btn-primary btn-lg shadow-xl"
         >
-          <MessageSquare className="h-5 w-5" />
-          Chat
+          <MessageSquare className="h-4 w-4" />
+          Assistant
         </button>
 
-        <AnimatePresence>
-          {mobileOpen && (
-            <>
-              <m.div
-                key="overlay"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className="fixed inset-0 z-40 bg-black/40"
-                onClick={() => setMobileOpen(false)}
+        {mobileOpen && (
+          <div className="fixed inset-0 z-50">
+            <div
+              className="absolute inset-0"
+              style={{ background: "var(--overlay)" }}
+              onClick={() => setMobileOpen(false)}
+            />
+            <div className="absolute bottom-0 left-0 right-0 h-[80vh] rounded-t-xl border-t border-default bg-surface overflow-hidden">
+              <Panel
+                verificationResult={verificationResult}
+                isMobile
+                onClose={() => setMobileOpen(false)}
               />
-
-              <m.div
-                key="sheet"
-                initial={{ y: 600 }}
-                animate={{ y: 0 }}
-                exit={{ y: 600 }}
-                transition={{ type: "spring", stiffness: 260, damping: 30 }}
-                className="fixed bottom-0 left-0 right-0 z-50 h-[80vh] overflow-hidden rounded-t-3xl glass shadow-2xl"
-              >
-                <Panel
-                  verificationResult={verificationResult}
-                  isMobile={true}
-                  onClose={() => setMobileOpen(false)}
-                />
-              </m.div>
-            </>
-          )}
-        </AnimatePresence>
+            </div>
+          </div>
+        )}
       </div>
     </>
   );

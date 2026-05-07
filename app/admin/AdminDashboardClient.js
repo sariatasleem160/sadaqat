@@ -2,94 +2,77 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
-import MotionProvider, { m } from "../components/MotionProvider";
 import {
-  UsersIcon,
-  ShieldCheckIcon,
-  ChartBarIcon,
-  Cog6ToothIcon,
-  DocumentCheckIcon,
-  UserGroupIcon,
-  ClockIcon,
-  HomeIcon,
-  Bars3Icon,
-  XMarkIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  CreditCardIcon,
-  StarIcon,
-  TrashIcon,
-  ExclamationTriangleIcon,
-} from "@heroicons/react/24/outline";
+  Users,
+  ShieldCheck,
+  BarChart3,
+  Settings,
+  FileCheck2,
+  Star,
+  CreditCard,
+  LayoutDashboard,
+  Menu,
+  X,
+  ChevronLeft,
+  ChevronRight,
+  Trash2,
+  AlertTriangle,
+  Clock,
+} from "lucide-react";
 
 const AnalyticsTab = dynamic(() => import("./tabs/AnalyticsTab"), {
-  loading: () => (
-    <div className="glass rounded-xl p-6 border border-[color:var(--glass-border)] text-[color:var(--glass-muted)]">
-      Loading analytics…
-    </div>
-  ),
+  loading: () => <TabFallback label="Loading analytics…" />,
 });
-
 const ModerationTab = dynamic(() => import("./tabs/ModerationTab"), {
-  loading: () => (
-    <div className="glass rounded-xl p-6 border border-[color:var(--glass-border)] text-[color:var(--glass-muted)]">
-      Loading moderation…
-    </div>
-  ),
+  loading: () => <TabFallback label="Loading moderation…" />,
 });
-
 const SettingsTab = dynamic(() => import("./tabs/SettingsTab"), {
-  loading: () => (
-    <div className="glass rounded-xl p-6 border border-[color:var(--glass-border)] text-[color:var(--glass-muted)]">
-      Loading settings…
-    </div>
-  ),
+  loading: () => <TabFallback label="Loading settings…" />,
 });
-
 const SubscriptionsTab = dynamic(() => import("./tabs/SubscriptionsTab"), {
-  loading: () => (
-    <div className="glass rounded-xl p-6 border border-[color:var(--glass-border)] text-[color:var(--glass-muted)]">
-      Loading subscriptions…
-    </div>
-  ),
+  loading: () => <TabFallback label="Loading subscriptions…" />,
 });
-
 const FeedbackTab = dynamic(() => import("./tabs/FeedbackTab"), {
-  loading: () => (
-    <div className="glass rounded-xl p-6 border border-[color:var(--glass-border)] text-[color:var(--glass-muted)]">
-      Loading feedback…
-    </div>
-  ),
+  loading: () => <TabFallback label="Loading feedback…" />,
 });
 
-const NAV_ITEMS = [
-  { id: null,              label: "Dashboard",     icon: HomeIcon,         section: "Overview"   },
-  { id: "overview",        label: "Users",         icon: UsersIcon,        section: "Management" },
-  { id: "analytics",       label: "Analytics",     icon: ChartBarIcon,     section: "Management" },
-  { id: "moderation",      label: "Moderation",    icon: ShieldCheckIcon,  section: "Management" },
-  { id: "subscriptions",   label: "Subscriptions", icon: CreditCardIcon,   section: "Management" },
-  { id: "feedback",        label: "Feedback",      icon: StarIcon,         section: "Management" },
-  { id: "settings",        label: "Settings",      icon: Cog6ToothIcon,    section: "System"     },
+function TabFallback({ label }) {
+  return (
+    <div className="card card-padded text-sm text-muted-fg">{label}</div>
+  );
+}
+
+const NAV = [
+  { id: null,             label: "Overview",      Icon: LayoutDashboard, group: "Main" },
+  { id: "overview",       label: "Users",         Icon: Users,           group: "Manage" },
+  { id: "analytics",      label: "Analytics",     Icon: BarChart3,       group: "Manage" },
+  { id: "moderation",     label: "Moderation",    Icon: ShieldCheck,     group: "Manage" },
+  { id: "subscriptions",  label: "Subscriptions", Icon: CreditCard,      group: "Manage" },
+  { id: "feedback",       label: "Feedback",      Icon: Star,            group: "Manage" },
+  { id: "settings",       label: "Settings",      Icon: Settings,        group: "System" },
 ];
 
 export default function AdminDashboardClient({ user }) {
-  const [stats, setStats]                         = useState(null);
-  const [users, setUsers]                         = useState([]);
-  const [loadingStats, setLoadingStats]           = useState(true);
-  const [activeTab, setActiveTab]                 = useState(null);
-  const [verifications, setVerifications]         = useState([]);
+  const [stats, setStats]                     = useState(null);
+  const [users, setUsers]                     = useState([]);
+  const [loadingStats, setLoadingStats]       = useState(true);
+  const [activeTab, setActiveTab]             = useState(null);
+  const [verifications, setVerifications]     = useState([]);
   const [verificationStats, setVerificationStats] = useState(null);
   const [loadingVerifications, setLoadingVerifications] = useState(false);
-  const [systemSettings, setSystemSettings]       = useState(null);
-  const [systemLogs, setSystemLogs]               = useState([]);
-  const [loadingSettings, setLoadingSettings]     = useState(false);
-  const [settingsFormData, setSettingsFormData]   = useState({});
-  const [sidebarOpen, setSidebarOpen]             = useState(false);
-  const [collapsed, setCollapsed]                 = useState(false);
-  const [deleteTarget, setDeleteTarget]           = useState(null); // email of user to confirm delete
-  const [deleting, setDeleting]                   = useState(false);
+  const [systemSettings, setSystemSettings]   = useState(null);
+  const [systemLogs, setSystemLogs]           = useState([]);
+  const [loadingSettings, setLoadingSettings] = useState(false);
+  const [settingsFormData, setSettingsFormData] = useState({});
+  const [sidebarOpen, setSidebarOpen]         = useState(false);
+  const [collapsed, setCollapsed]             = useState(false);
+  const [deleteTarget, setDeleteTarget]       = useState(null);
+  const [deleting, setDeleting]               = useState(false);
 
-  useEffect(() => { fetchStats(); fetchUsers(); }, []);
+  useEffect(() => {
+    fetchStats();
+    fetchUsers();
+  }, []);
 
   const fetchStats = async () => {
     try {
@@ -115,9 +98,14 @@ export default function AdminDashboardClient({ user }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, role: newRole }),
       });
-      if (res.ok) { fetchUsers(); fetchStats(); }
-      else alert("Failed to update user role");
-    } catch (e) { console.error(e); alert("Error updating user role"); }
+      if (res.ok) {
+        fetchUsers();
+        fetchStats();
+      } else alert("Failed to update user role");
+    } catch (e) {
+      console.error(e);
+      alert("Error updating user role");
+    }
   };
 
   const handleDeleteUser = async () => {
@@ -130,10 +118,17 @@ export default function AdminDashboardClient({ user }) {
         body: JSON.stringify({ email: deleteTarget }),
       });
       const data = await res.json();
-      if (res.ok) { fetchUsers(); fetchStats(); setDeleteTarget(null); }
-      else alert(data.error || "Failed to delete user");
-    } catch (e) { console.error(e); alert("Error deleting user"); }
-    finally { setDeleting(false); }
+      if (res.ok) {
+        fetchUsers();
+        fetchStats();
+        setDeleteTarget(null);
+      } else alert(data.error || "Failed to delete user");
+    } catch (e) {
+      console.error(e);
+      alert("Error deleting user");
+    } finally {
+      setDeleting(false);
+    }
   };
 
   const fetchVerifications = async () => {
@@ -141,7 +136,10 @@ export default function AdminDashboardClient({ user }) {
     try {
       const res = await fetch("/api/admin/verifications");
       const data = await res.json();
-      if (res.ok) { setVerifications(data.verifications || []); setVerificationStats(data.stats); }
+      if (res.ok) {
+        setVerifications(data.verifications || []);
+        setVerificationStats(data.stats);
+      }
     } catch (e) { console.error(e); }
     finally { setLoadingVerifications(false); }
   };
@@ -180,9 +178,14 @@ export default function AdminDashboardClient({ user }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ verificationId, status, notes }),
       });
-      if (res.ok) { fetchVerifications(); fetchStats(); }
-      else alert("Failed to update verification status");
-    } catch (e) { console.error(e); alert("Error updating verification status"); }
+      if (res.ok) {
+        fetchVerifications();
+        fetchStats();
+      } else alert("Failed to update verification status");
+    } catch (e) {
+      console.error(e);
+      alert("Error updating verification status");
+    }
   };
 
   const handleSettingsUpdate = async () => {
@@ -199,46 +202,58 @@ export default function AdminDashboardClient({ user }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(updates),
       });
-      if (res.ok) { fetchSystemSettings(); alert("Settings updated successfully!"); }
-      else alert("Failed to update settings");
-    } catch (e) { console.error(e); alert("Error updating settings"); }
+      if (res.ok) {
+        fetchSystemSettings();
+        alert("Settings updated successfully.");
+      } else alert("Failed to update settings");
+    } catch (e) {
+      console.error(e);
+      alert("Error updating settings");
+    }
   };
 
   useEffect(() => {
     if (activeTab === "analytics" || activeTab === "moderation") fetchVerifications();
-    if (activeTab === "settings") { fetchSystemSettings(); fetchSystemLogs(); }
+    if (activeTab === "settings") {
+      fetchSystemSettings();
+      fetchSystemLogs();
+    }
   }, [activeTab]);
 
-  const navigate = (id) => { setActiveTab(id); setSidebarOpen(false); };
+  const navigate = (id) => {
+    setActiveTab(id);
+    setSidebarOpen(false);
+  };
 
-  /* ── Sidebar nav list ── */
-  const SidebarLinks = ({ isCollapsed }) => {
-    const sections = [...new Set(NAV_ITEMS.map((n) => n.section))];
+  const SidebarLinks = ({ mini = false }) => {
+    const groups = [...new Set(NAV.map((n) => n.group))];
     return (
-      <nav className="flex-1 overflow-y-auto py-3 px-2 space-y-1">
-        {sections.map((section) => (
-          <div key={section}>
-            {!isCollapsed && (
-              <p className="px-3 pt-3 pb-1 text-[10px] font-bold tracking-widest uppercase text-[color:var(--glass-muted)] opacity-60">
-                {section}
+      <nav className="flex-1 overflow-y-auto py-3 px-2 space-y-3" aria-label="Admin">
+        {groups.map((group) => (
+          <div key={group} className="space-y-0.5">
+            {!mini && (
+              <p className="px-3 pt-2 pb-1 text-[10px] font-semibold tracking-wider uppercase text-subtle-fg">
+                {group}
               </p>
             )}
-            {NAV_ITEMS.filter((n) => n.section === section).map((item) => {
-              const isActive = activeTab === item.id;
+            {NAV.filter((n) => n.group === group).map(({ id, label, Icon }) => {
+              const active = activeTab === id;
               return (
                 <button
-                  key={item.id ?? "dashboard"}
-                  onClick={() => navigate(item.id)}
-                  title={isCollapsed ? item.label : undefined}
-                  className={`flex items-center gap-3 w-full rounded-xl px-3 py-2.5 text-sm font-semibold transition-all group
-                    ${isCollapsed ? "justify-center" : ""}
-                    ${isActive
-                      ? "bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-md shadow-violet-500/25"
-                      : "text-[color:var(--glass-text)] hover:bg-white/10"
-                    }`}
+                  key={id ?? "overview"}
+                  type="button"
+                  onClick={() => navigate(id)}
+                  title={mini ? label : undefined}
+                  className={`flex items-center gap-3 w-full rounded-md px-3 py-2 text-sm font-medium transition-colors ${
+                    mini ? "justify-center" : ""
+                  } ${
+                    active
+                      ? "bg-surface-2 text-base-fg"
+                      : "text-muted-fg hover:bg-surface-2 hover:text-base-fg"
+                  }`}
                 >
-                  <item.icon className={`w-5 h-5 shrink-0 ${isActive ? "text-white" : "text-[color:var(--glass-muted)] group-hover:text-[color:var(--glass-text)]"}`} />
-                  {!isCollapsed && <span>{item.label}</span>}
+                  <Icon className="h-4 w-4 shrink-0" />
+                  {!mini && <span>{label}</span>}
                 </button>
               );
             })}
@@ -248,350 +263,343 @@ export default function AdminDashboardClient({ user }) {
     );
   };
 
-  const adminFeatures = [
-    { title: "User Management",       description: "View and manage all users, update roles and permissions",       icon: UsersIcon,        color: "from-blue-500 to-blue-600",      id: "overview"       },
-    { title: "Verification Analytics", description: "Monitor verification requests and system performance",          icon: ChartBarIcon,     color: "from-purple-500 to-purple-600",  id: "analytics"      },
-    { title: "Subscriptions",         description: "Review payment proofs and approve or reject subscription requests", icon: CreditCardIcon, color: "from-sky-500 to-indigo-600",     id: "subscriptions"  },
-    { title: "User Feedback",         description: "Read star ratings and comments from verification users",         icon: StarIcon,         color: "from-amber-500 to-orange-500",   id: "feedback"       },
-    { title: "Content Moderation",    description: "Review and moderate uploaded content for verification",          icon: ShieldCheckIcon,  color: "from-green-500 to-green-600",    id: "moderation"     },
-    { title: "System Settings",       description: "Configure system-wide settings and preferences",                icon: Cog6ToothIcon,    color: "from-orange-500 to-orange-600",  id: "settings"       },
-  ];
+  const SidebarHeader = ({ mini = false }) => (
+    <div
+      className={`border-b border-default ${
+        mini ? "px-2 py-3" : "px-4 py-4"
+      } flex items-center ${mini ? "justify-center" : "justify-between"} gap-3`}
+    >
+      <div className={`flex items-center gap-3 ${mini ? "" : "min-w-0"}`}>
+        <span
+          className="inline-flex h-9 w-9 items-center justify-center rounded-md text-base-fg shrink-0"
+          style={{ background: "var(--surface-2)", border: "1px solid var(--border)" }}
+        >
+          <ShieldCheck className="h-4 w-4" />
+        </span>
+        {!mini && (
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-base-fg truncate">Admin</p>
+            <p className="text-xs text-subtle-fg truncate">{user?.username || "Operator"}</p>
+          </div>
+        )}
+      </div>
+
+      {!mini ? (
+        <button
+          onClick={() => setCollapsed(true)}
+          className="hidden lg:inline-flex h-7 w-7 items-center justify-center rounded-md border border-default text-muted-fg hover:text-base-fg hover:bg-surface-2"
+          aria-label="Collapse sidebar"
+        >
+          <ChevronLeft className="h-3.5 w-3.5" />
+        </button>
+      ) : (
+        <button
+          onClick={() => setCollapsed(false)}
+          className="hidden lg:inline-flex h-7 w-7 items-center justify-center rounded-md border border-default text-muted-fg hover:text-base-fg hover:bg-surface-2"
+          aria-label="Expand sidebar"
+        >
+          <ChevronRight className="h-3.5 w-3.5" />
+        </button>
+      )}
+    </div>
+  );
 
   return (
-    <MotionProvider>
-
-      {/* ── Mobile sidebar overlay ── */}
+    <div className="flex min-h-[calc(100vh-var(--nav-h))]">
+      {/* Mobile drawer */}
       {sidebarOpen && (
-        <div className="fixed inset-0 z-50 md:hidden">
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setSidebarOpen(false)} />
-          <m.aside
-            initial={{ x: -260 }}
-            animate={{ x: 0 }}
-            transition={{ type: "spring", stiffness: 300, damping: 30 }}
-            className="absolute left-0 top-0 h-full w-[240px] flex flex-col glass border-r border-[color:var(--glass-border)] shadow-2xl"
-          >
-            {/* Mobile sidebar header */}
-            <div className="flex items-center justify-between px-4 py-4 border-b border-[color:var(--glass-border)]">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center shadow-md">
-                  <ShieldCheckIcon className="w-4 h-4 text-white" />
-                </div>
-                <div>
-                  <p className="text-sm font-bold text-[color:var(--glass-text)] leading-tight">Admin Panel</p>
-                  <p className="text-[10px] text-[color:var(--glass-muted)]">{user?.username || "Admin"}</p>
-                </div>
-              </div>
-              <button onClick={() => setSidebarOpen(false)} className="rounded-lg p-1.5 hover:bg-white/10 text-[color:var(--glass-muted)] transition">
-                <XMarkIcon className="w-5 h-5" />
-              </button>
-            </div>
-
-            <SidebarLinks isCollapsed={false} />
-
-            <div className="px-4 py-3 border-t border-[color:var(--glass-border)]">
-              <p className="text-[10px] text-center text-[color:var(--glass-muted)] opacity-60">Sadaqat Admin v1.0</p>
-            </div>
-          </m.aside>
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <div
+            className="absolute inset-0"
+            style={{ background: "var(--overlay)" }}
+            onClick={() => setSidebarOpen(false)}
+          />
+          <aside className="absolute left-0 top-0 h-full w-72 border-r border-default bg-surface flex flex-col">
+            <SidebarHeader />
+            <SidebarLinks />
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(false)}
+              className="absolute top-3 right-3 inline-flex h-8 w-8 items-center justify-center rounded-md border border-default text-muted-fg hover:text-base-fg"
+              aria-label="Close"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </aside>
         </div>
       )}
 
-      {/* ── Main layout ── */}
-      <div className="flex min-h-screen">
+      {/* Desktop sidebar */}
+      <aside
+        className={`hidden lg:flex flex-col flex-shrink-0 border-r border-default bg-surface sticky top-[var(--nav-h)] h-[calc(100vh-var(--nav-h))] overflow-hidden transition-all ${
+          collapsed ? "w-[64px]" : "w-[240px]"
+        }`}
+      >
+        <SidebarHeader mini={collapsed} />
+        <SidebarLinks mini={collapsed} />
+      </aside>
 
-        {/* ── Desktop sidebar ── */}
-        <aside className={`hidden md:flex flex-col flex-shrink-0 glass border-r border-[color:var(--glass-border)] sticky top-0 h-screen overflow-hidden transition-all duration-300 ${collapsed ? "w-[70px]" : "w-[220px]"}`}>
-          {/* Sidebar brand + toggle */}
-          <div className={`flex border-b border-[color:var(--glass-border)] py-3 px-3 transition-all duration-300 ${collapsed ? "flex-col items-center gap-2" : "items-center justify-between gap-2"}`}>
-            <div className={`flex items-center ${collapsed ? "justify-center" : "gap-2.5 min-w-0"}`}>
-              <div className="flex-shrink-0 w-9 h-9 rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center shadow-md shadow-violet-500/25">
-                <ShieldCheckIcon className="w-4 h-4 text-white" />
+      {/* Content */}
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* Mobile bar */}
+        <div className="lg:hidden sticky top-[var(--nav-h)] z-20 border-b border-default bg-app/90 backdrop-blur px-4 py-2.5 flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(true)}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-default text-muted-fg hover:text-base-fg"
+            aria-label="Open admin sidebar"
+          >
+            <Menu className="h-4 w-4" />
+          </button>
+          <span className="text-sm font-medium text-base-fg">
+            {NAV.find((n) => n.id === activeTab)?.label || "Overview"}
+          </span>
+        </div>
+
+        <div className="container-page py-10 max-w-6xl space-y-8">
+          {/* Header */}
+          <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+            <div>
+              <p className="eyebrow">Admin</p>
+              <h1
+                className="mt-3 font-serif text-4xl sm:text-5xl tracking-tight leading-tight"
+                style={{ fontFamily: "var(--font-serif)" }}
+              >
+                {NAV.find((n) => n.id === activeTab)?.label || "Overview"}
+              </h1>
+              <p className="mt-3 text-muted-fg">
+                Welcome,{" "}
+                <span className="text-base-fg">{user?.username || "operator"}</span>.
+              </p>
+            </div>
+            <span className="badge">
+              <span className="badge-dot" style={{ background: "var(--success)" }} />
+              Live
+            </span>
+          </header>
+
+          {/* Always-visible stats */}
+          <section className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-default border border-default rounded-xl overflow-hidden">
+            {[
+              { label: "Total users",  value: loadingStats ? "—" : stats?.users?.total           ?? 0 },
+              { label: "Active users", value: loadingStats ? "—" : stats?.users?.active          ?? 0 },
+              { label: "New (7d)",     value: loadingStats ? "—" : stats?.users?.new             ?? 0 },
+              { label: "Pending verifs", value: loadingStats ? "—" : stats?.verifications?.pending ?? 0 },
+            ].map(({ label, value }) => (
+              <div key={label} className="bg-surface p-5">
+                <p className="text-xs text-subtle-fg">{label}</p>
+                <p
+                  className="font-serif text-3xl tabular-nums leading-none mt-2"
+                  style={{ fontFamily: "var(--font-serif)" }}
+                >
+                  {value}
+                </p>
               </div>
-              {!collapsed && (
-                <div className="min-w-0">
-                  <p className="text-sm font-bold text-[color:var(--glass-text)] truncate">Admin Panel</p>
-                  <p className="text-[10px] text-[color:var(--glass-muted)] truncate">{user?.username || "Admin"}</p>
+            ))}
+          </section>
+
+          {/* Overview shortcut grid */}
+          {activeTab === null && (
+            <section>
+              <h2 className="text-base font-semibold tracking-tight text-base-fg mb-4">
+                Quick access
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-default border border-default rounded-xl overflow-hidden">
+                {NAV.filter((n) => n.id !== null).map(({ id, label, Icon }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => navigate(id)}
+                    className="bg-surface p-5 text-left hover:bg-surface-2 transition-colors flex items-start gap-4"
+                  >
+                    <span
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-default text-base-fg"
+                      style={{ background: "var(--surface-2)" }}
+                    >
+                      <Icon className="h-4 w-4" />
+                    </span>
+                    <div>
+                      <h3 className="text-sm font-semibold text-base-fg">{label}</h3>
+                      <p className="text-xs text-muted-fg mt-1">
+                        Open the {label.toLowerCase()} view.
+                      </p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Users tab */}
+          {activeTab === "overview" && (
+            <section className="card">
+              <div className="flex items-center justify-between p-5 border-b border-default">
+                <div>
+                  <h2 className="text-base font-semibold tracking-tight text-base-fg">
+                    Users
+                  </h2>
+                  <p className="text-xs text-muted-fg mt-1">
+                    Manage roles and remove accounts.
+                  </p>
+                </div>
+                <button onClick={fetchUsers} className="btn btn-secondary btn-sm">
+                  Refresh
+                </button>
+              </div>
+
+              {users.length === 0 ? (
+                <p className="p-8 text-center text-sm text-muted-fg">No users yet.</p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[640px] text-sm">
+                    <thead>
+                      <tr className="border-b border-default text-left text-xs text-subtle-fg uppercase tracking-wider">
+                        <th className="px-5 py-3 font-medium">Username</th>
+                        <th className="px-5 py-3 font-medium">Email</th>
+                        <th className="px-5 py-3 font-medium">Role</th>
+                        <th className="px-5 py-3 font-medium hidden md:table-cell">Created</th>
+                        <th className="px-5 py-3 font-medium text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-default">
+                      {users.map((u) => (
+                        <tr key={u._id || u.email} className="hover:bg-surface-2">
+                          <td className="px-5 py-3 font-medium text-base-fg">
+                            {u.username || "—"}
+                          </td>
+                          <td className="px-5 py-3 text-muted-fg truncate max-w-[200px]">
+                            {u.email}
+                          </td>
+                          <td className="px-5 py-3">
+                            <span
+                              className={`badge ${
+                                u.role === "admin" ? "badge-accent" : ""
+                              }`}
+                            >
+                              {u.role || "user"}
+                            </span>
+                          </td>
+                          <td className="px-5 py-3 text-muted-fg text-xs hidden md:table-cell tabular-nums">
+                            {u.createdAt ? new Date(u.createdAt).toLocaleDateString() : "—"}
+                          </td>
+                          <td className="px-5 py-3 text-right">
+                            <div className="inline-flex items-center gap-2">
+                              <select
+                                value={u.role || "user"}
+                                onChange={(e) => handleRoleChange(u.email, e.target.value)}
+                                className="field"
+                                style={{ height: "2rem", padding: "0 0.5rem" }}
+                              >
+                                <option value="user">User</option>
+                                <option value="admin">Admin</option>
+                              </select>
+                              {u.email !== user?.email && (
+                                <button
+                                  type="button"
+                                  onClick={() => setDeleteTarget(u.email)}
+                                  aria-label="Delete user"
+                                  className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-default text-muted-fg hover:text-base-fg"
+                                  style={{
+                                    color: "var(--danger)",
+                                    background: "var(--danger-soft)",
+                                    borderColor: "transparent",
+                                  }}
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </button>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
               )}
-            </div>
-            <button
-              onClick={() => setCollapsed((v) => !v)}
-              title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-              className="flex-shrink-0 rounded-xl p-1.5 hover:bg-violet-600 hover:text-white text-[color:var(--glass-muted)] border border-[color:var(--glass-border)] hover:border-violet-600 transition-all"
-            >
-              {collapsed ? <ChevronRightIcon className="w-4 h-4" /> : <ChevronLeftIcon className="w-4 h-4" />}
-            </button>
-          </div>
+            </section>
+          )}
 
-          <SidebarLinks isCollapsed={collapsed} />
-        </aside>
+          {activeTab === "analytics" && (
+            <AnalyticsTab
+              fetchVerifications={fetchVerifications}
+              loadingVerifications={loadingVerifications}
+              verificationStats={verificationStats}
+              verifications={verifications}
+            />
+          )}
 
-        {/* ── Right panel ── */}
-        <div className="flex-1 flex flex-col min-w-0">
+          {activeTab === "moderation" && (
+            <ModerationTab
+              fetchVerifications={fetchVerifications}
+              loadingVerifications={loadingVerifications}
+              verifications={verifications}
+              handleVerificationStatusChange={handleVerificationStatusChange}
+            />
+          )}
 
-          {/* Sticky top header */}
-          <m.header
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="glass border-b border-[color:var(--glass-border)] shadow-sm sticky top-0 z-30 flex-shrink-0"
-          >
-            <div className="px-4 sm:px-6 py-3">
-              <div className="flex items-center justify-between gap-4">
-                <div className="flex items-center gap-3">
-                  {/* Mobile hamburger */}
-                  <button
-                    onClick={() => setSidebarOpen(true)}
-                    className="md:hidden rounded-xl p-2 hover:bg-white/10 text-[color:var(--glass-text)] transition"
-                  >
-                    <Bars3Icon className="w-5 h-5" />
-                  </button>
-                  <div>
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <h1 className="text-base sm:text-lg font-bold text-[color:var(--glass-text)]">Admin Dashboard</h1>
-                      <span className="inline-flex items-center gap-1 rounded-full bg-violet-500/15 border border-violet-500/30 px-2 py-0.5 text-[10px] font-bold tracking-widest text-violet-400 uppercase">
-                        <span className="h-1.5 w-1.5 rounded-full bg-violet-500 animate-pulse" /> Live
-                      </span>
-                    </div>
-                    <p className="text-xs text-[color:var(--glass-muted)] mt-0.5">
-                      Welcome back,{" "}
-                      <span className="font-semibold text-[color:var(--glass-text)]">{user?.username || "Admin"}</span>
-                      <span className="hidden sm:inline">
-                        {" "}·{" "}{new Date().toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}
-                      </span>
-                    </p>
-                  </div>
-                </div>
+          {activeTab === "settings" && (
+            <SettingsTab
+              loadingSettings={loadingSettings}
+              systemSettings={systemSettings}
+              settingsFormData={settingsFormData}
+              setSettingsFormData={setSettingsFormData}
+              handleSettingsUpdate={handleSettingsUpdate}
+              fetchSystemLogs={fetchSystemLogs}
+              systemLogs={systemLogs}
+            />
+          )}
 
-                {/* Quick stat pills */}
-                {!loadingStats && stats && (
-                  <div className="hidden sm:flex items-center gap-2 flex-shrink-0">
-                    <div className="flex items-center gap-1.5 rounded-full glass border border-[color:var(--glass-border)] px-3 py-1 text-xs font-semibold text-[color:var(--glass-text)]">
-                      <UserGroupIcon className="w-3.5 h-3.5 text-violet-500" />
-                      {stats?.users?.total ?? 0} users
-                    </div>
-                    <div className="flex items-center gap-1.5 rounded-full glass border border-[color:var(--glass-border)] px-3 py-1 text-xs font-semibold text-[color:var(--glass-text)]">
-                      <DocumentCheckIcon className="w-3.5 h-3.5 text-amber-500" />
-                      {stats?.verifications?.pending ?? 0} pending
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          </m.header>
-
-          {/* ── Scrollable content ── */}
-          <div className="flex-1 p-4 sm:p-6 space-y-6">
-
-            {/* Stats cards — always visible */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {[
-                { label: "Total Users",            value: loadingStats ? "…" : stats?.users?.total        || 0, color: "bg-blue-500",   icon: UserGroupIcon    },
-                { label: "Active Users",           value: loadingStats ? "…" : stats?.users?.active       || 0, color: "bg-green-500",  icon: UsersIcon        },
-                { label: "New Users (7d)",         value: loadingStats ? "…" : stats?.users?.new          || 0, color: "bg-purple-500", icon: ClockIcon        },
-                { label: "Pending Verifications",  value: loadingStats ? "…" : stats?.verifications?.pending || 0, color: "bg-orange-500", icon: DocumentCheckIcon },
-              ].map((stat, idx) => (
-                <m.div
-                  key={stat.label}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: idx * 0.08 }}
-                  className="glass rounded-xl p-5 border border-[color:var(--glass-border)] flex items-center justify-between gap-3"
-                >
-                  <div>
-                    <p className="text-xs font-semibold text-[color:var(--glass-muted)]">{stat.label}</p>
-                    <p className="text-3xl font-bold text-[color:var(--glass-text)] mt-1">{stat.value}</p>
-                  </div>
-                  <div className={`${stat.color} w-12 h-12 rounded-xl flex items-center justify-center shadow-md flex-shrink-0`}>
-                    <stat.icon className="w-6 h-6 text-white" />
-                  </div>
-                </m.div>
-              ))}
-            </div>
-
-            {/* ── Overview: feature quick-access cards ── */}
-            {activeTab === null && (
-              <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.25 }}>
-                <h2 className="text-base font-bold text-[color:var(--glass-text)] mb-4">Quick Access</h2>
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                  {adminFeatures.map((feature, idx) => (
-                    <m.div
-                      key={feature.title}
-                      initial={{ opacity: 0, y: 16 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.3 + idx * 0.08 }}
-                      whileHover={{ scale: 1.02, y: -4 }}
-                      onClick={() => navigate(feature.id)}
-                      className="glass rounded-xl p-5 border border-[color:var(--glass-border)] cursor-pointer hover:border-violet-500/40 hover:shadow-lg hover:shadow-violet-500/10 transition-all"
-                    >
-                      <div className="flex items-start gap-4">
-                        <div className={`bg-gradient-to-br ${feature.color} p-3 rounded-xl shadow-md flex-shrink-0`}>
-                          <feature.icon className="w-6 h-6 text-white" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <h3 className="text-sm font-bold text-[color:var(--glass-text)] mb-1">{feature.title}</h3>
-                          <p className="text-xs text-[color:var(--glass-muted)] leading-relaxed">{feature.description}</p>
-                        </div>
-                      </div>
-                    </m.div>
-                  ))}
-                </div>
-              </m.div>
-            )}
-
-            {/* ── Users tab ── */}
-            {activeTab === "overview" && (
-              <m.div
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="glass rounded-xl border border-[color:var(--glass-border)] p-5 sm:p-6"
-              >
-                <div className="flex items-center justify-between mb-5">
-                  <h2 className="text-lg font-bold text-[color:var(--glass-text)]">User Management</h2>
-                  <button onClick={fetchUsers} className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-violet-600 hover:bg-violet-500 text-white transition">
-                    Refresh
-                  </button>
-                </div>
-
-                {users.length === 0 ? (
-                  <p className="text-[color:var(--glass-muted)] text-center py-10">No users found</p>
-                ) : (
-                  <div className="overflow-x-auto">
-                    <table className="w-full min-w-[600px] text-sm">
-                      <thead>
-                        <tr className="border-b border-[color:var(--glass-border)]">
-                          {["Username", "Email", "Role", "Created", "Actions"].map((h, i) => (
-                            <th key={h} className={`text-left py-2.5 px-3 text-xs font-bold text-[color:var(--glass-muted)] uppercase tracking-wide ${i === 3 ? "hidden md:table-cell" : ""}`}>
-                              {h}
-                            </th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {users.map((u, idx) => (
-                          <m.tr
-                            key={u._id || idx}
-                            initial={{ opacity: 0, x: -16 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            transition={{ delay: 0.05 + idx * 0.04 }}
-                            className="border-b border-[color:var(--glass-border)] hover:bg-white/5 transition"
-                          >
-                            <td className="py-2.5 px-3 text-[color:var(--glass-text)] font-medium">{u.username || "N/A"}</td>
-                            <td className="py-2.5 px-3 text-[color:var(--glass-muted)] truncate max-w-[160px] sm:max-w-none">{u.email}</td>
-                            <td className="py-2.5 px-3">
-                              <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${u.role === "admin" ? "bg-purple-500/15 text-purple-400" : "bg-blue-500/15 text-blue-400"}`}>
-                                {u.role || "user"}
-                              </span>
-                            </td>
-                            <td className="py-2.5 px-3 text-[color:var(--glass-muted)] hidden md:table-cell">
-                              {u.createdAt ? new Date(u.createdAt).toLocaleDateString() : "N/A"}
-                            </td>
-                            <td className="py-2.5 px-3">
-                              <div className="flex items-center gap-2">
-                                <select
-                                  value={u.role || "user"}
-                                  onChange={(e) => handleRoleChange(u.email, e.target.value)}
-                                  className="text-xs border border-[color:var(--field-border)] rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-violet-500 bg-[color:var(--field-bg)] text-[color:var(--glass-text)] transition"
-                                >
-                                  <option value="user">User</option>
-                                  <option value="admin">Admin</option>
-                                </select>
-                                {u.email !== user?.email && (
-                                  <button
-                                    onClick={() => setDeleteTarget(u.email)}
-                                    title="Delete user"
-                                    className="p-1.5 rounded-lg border border-rose-500/20 bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 transition shrink-0"
-                                  >
-                                    <TrashIcon className="w-3.5 h-3.5" />
-                                  </button>
-                                )}
-                              </div>
-                            </td>
-                          </m.tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-              </m.div>
-            )}
-
-            {/* ── Dynamic tabs ── */}
-            {activeTab === "analytics" && (
-              <AnalyticsTab
-                fetchVerifications={fetchVerifications}
-                loadingVerifications={loadingVerifications}
-                verificationStats={verificationStats}
-                verifications={verifications}
-              />
-            )}
-
-            {activeTab === "moderation" && (
-              <ModerationTab
-                fetchVerifications={fetchVerifications}
-                loadingVerifications={loadingVerifications}
-                verifications={verifications}
-                handleVerificationStatusChange={handleVerificationStatusChange}
-              />
-            )}
-
-            {activeTab === "settings" && (
-              <SettingsTab
-                loadingSettings={loadingSettings}
-                systemSettings={systemSettings}
-                settingsFormData={settingsFormData}
-                setSettingsFormData={setSettingsFormData}
-                handleSettingsUpdate={handleSettingsUpdate}
-                fetchSystemLogs={fetchSystemLogs}
-                systemLogs={systemLogs}
-              />
-            )}
-
-            {activeTab === "subscriptions" && <SubscriptionsTab />}
-            {activeTab === "feedback"      && <FeedbackTab />}
-
-          </div>
+          {activeTab === "subscriptions" && <SubscriptionsTab />}
+          {activeTab === "feedback" && <FeedbackTab />}
         </div>
       </div>
 
-      {/* ── Delete confirmation modal ── */}
+      {/* Delete user modal */}
       {deleteTarget && (
         <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => !deleting && setDeleteTarget(null)} />
-          <m.div
-            initial={{ opacity: 0, scale: 0.92 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ type: "spring", stiffness: 300, damping: 28 }}
-            className="relative glass rounded-2xl border border-rose-500/30 shadow-2xl p-6 max-w-sm w-full z-10"
-          >
-            <div className="w-12 h-12 rounded-2xl bg-rose-500/10 flex items-center justify-center mx-auto mb-4">
-              <ExclamationTriangleIcon className="w-6 h-6 text-rose-400" />
+          <div
+            className="absolute inset-0"
+            style={{ background: "var(--overlay)" }}
+            onClick={() => !deleting && setDeleteTarget(null)}
+          />
+          <div className="relative card card-padded max-w-sm w-full">
+            <div
+              className="inline-flex h-10 w-10 items-center justify-center rounded-md"
+              style={{ background: "var(--danger-soft)", color: "var(--danger)" }}
+            >
+              <AlertTriangle className="h-5 w-5" />
             </div>
-            <h3 className="text-center font-bold text-[color:var(--glass-text)] mb-1">Delete User?</h3>
-            <p className="text-center text-xs text-[color:var(--glass-muted)] mb-1 leading-relaxed">
-              This will permanently delete:
+            <h3
+              className="mt-4 font-serif text-2xl leading-tight tracking-tight"
+              style={{ fontFamily: "var(--font-serif)" }}
+            >
+              Delete user?
+            </h3>
+            <p className="mt-2 text-sm text-muted-fg">
+              This will permanently remove{" "}
+              <span className="text-base-fg break-all">{deleteTarget}</span> and
+              their data. This cannot be undone.
             </p>
-            <p className="text-center text-sm font-semibold text-rose-400 mb-4 break-all">{deleteTarget}</p>
-            <p className="text-center text-xs text-[color:var(--glass-muted)] mb-5 leading-relaxed">
-              Their account, subscriptions, and feedback will also be removed. This action <strong className="text-[color:var(--glass-text)]">cannot be undone</strong>.
-            </p>
-            <div className="flex gap-3">
+            <div className="mt-6 flex gap-3">
               <button
+                type="button"
                 onClick={() => !deleting && setDeleteTarget(null)}
-                className="flex-1 py-2.5 rounded-xl border border-[color:var(--glass-border)] text-sm font-semibold text-[color:var(--glass-text)] hover:bg-white/10 transition"
+                className="btn btn-secondary flex-1 justify-center"
               >
                 Cancel
               </button>
               <button
+                type="button"
                 onClick={handleDeleteUser}
                 disabled={deleting}
-                className="flex-1 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-sm font-bold transition disabled:opacity-60 disabled:cursor-not-allowed"
+                className="btn btn-danger flex-1 justify-center"
               >
-                {deleting ? "Deleting…" : "Delete User"}
+                {deleting ? "Deleting…" : "Delete user"}
               </button>
             </div>
-          </m.div>
+          </div>
         </div>
       )}
-
-    </MotionProvider>
+    </div>
   );
 }

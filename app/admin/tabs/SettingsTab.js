@@ -1,7 +1,6 @@
 "use client";
 
-import { m } from "../../components/MotionProvider";
-import { InformationCircleIcon } from "@heroicons/react/24/outline";
+import { Info } from "lucide-react";
 
 export default function SettingsTab({
   loadingSettings,
@@ -13,119 +12,122 @@ export default function SettingsTab({
   systemLogs,
 }) {
   return (
-    <m.div
-      id="settings-section"
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="mt-6"
-    >
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-
-        {/* System Settings */}
-        <div className="glass rounded-xl border border-[color:var(--glass-border)] p-5 sm:p-6">
-          <h2 className="text-lg font-bold text-[color:var(--glass-text)] mb-5">
-            System Settings
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {/* Settings */}
+      <section className="card">
+        <div className="p-5 border-b border-default">
+          <h2 className="text-base font-semibold tracking-tight text-base-fg">
+            System settings
           </h2>
+          <p className="text-xs text-muted-fg mt-1">
+            Tune limits and approvals.
+          </p>
+        </div>
 
+        <div className="p-5 space-y-5">
           {loadingSettings ? (
-            <p className="text-[color:var(--glass-muted)] text-center py-8">Loading…</p>
+            <p className="text-sm text-muted-fg py-6 text-center">Loading…</p>
           ) : systemSettings ? (
-            <div className="space-y-5">
-
+            <>
               {[
-                { label: "Max File Size (MB)",    key: "maxFileSize",    default: 25 },
-                { label: "OTP Expiry (minutes)",  key: "otpExpiry",      default: 10 },
-                { label: "Session Expiry (days)", key: "sessionExpiry",  default: 7  },
-              ].map(({ label, key, default: def }) => (
+                { label: "Max file size (MB)",   key: "maxFileSize",   def: 25 },
+                { label: "OTP expiry (minutes)", key: "otpExpiry",     def: 10 },
+                { label: "Session expiry (days)",key: "sessionExpiry", def: 7 },
+              ].map(({ label, key, def }) => (
                 <div key={key}>
-                  <label className="block text-xs font-semibold text-[color:var(--glass-muted)] mb-1.5">
+                  <label className="label" htmlFor={key}>
                     {label}
                   </label>
                   <input
+                    id={key}
                     type="number"
                     value={settingsFormData[key] ?? def}
                     onChange={(e) =>
-                      setSettingsFormData({ ...settingsFormData, [key]: parseInt(e.target.value) || def })
+                      setSettingsFormData({
+                        ...settingsFormData,
+                        [key]: parseInt(e.target.value) || def,
+                      })
                     }
-                    className="w-full px-4 py-2.5 rounded-lg border border-[color:var(--field-border)] bg-[color:var(--field-bg)] text-[color:var(--glass-text)] text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500 transition"
+                    className="field tabular-nums"
                   />
                 </div>
               ))}
 
-              <div className="space-y-3 pt-1">
+              <div className="space-y-3 pt-2">
                 {[
-                  { label: "Auto Approve Verifications", key: "autoApproveVerifications" },
-                  { label: "Require Admin Approval",     key: "requireAdminApproval"     },
+                  { label: "Auto-approve verifications", key: "autoApproveVerifications" },
+                  { label: "Require admin approval",     key: "requireAdminApproval" },
                 ].map(({ label, key }) => (
-                  <label key={key} className="flex items-center gap-3 cursor-pointer group">
+                  <label
+                    key={key}
+                    className="flex items-center gap-3 cursor-pointer"
+                  >
                     <input
                       type="checkbox"
                       checked={settingsFormData[key] || false}
                       onChange={(e) =>
-                        setSettingsFormData({ ...settingsFormData, [key]: e.target.checked })
+                        setSettingsFormData({
+                          ...settingsFormData,
+                          [key]: e.target.checked,
+                        })
                       }
-                      className="w-4 h-4 rounded border-[color:var(--field-border)] accent-violet-600 cursor-pointer"
+                      className="h-4 w-4 rounded"
+                      style={{ accentColor: "var(--text)" }}
                     />
-                    <span className="text-sm font-medium text-[color:var(--glass-text)] group-hover:text-violet-400 transition">
-                      {label}
-                    </span>
+                    <span className="text-sm text-base-fg">{label}</span>
                   </label>
                 ))}
               </div>
 
-              <div className="pt-2 border-t border-[color:var(--glass-border)]">
-                <m.button
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={handleSettingsUpdate}
-                  className="w-full py-2.5 bg-violet-600 hover:bg-violet-500 text-white text-sm font-semibold rounded-xl transition shadow-md shadow-violet-500/20"
-                >
-                  Update Settings
-                </m.button>
-              </div>
-            </div>
+              <button
+                type="button"
+                onClick={handleSettingsUpdate}
+                className="btn btn-primary btn-lg w-full justify-center"
+              >
+                Save changes
+              </button>
+            </>
           ) : (
-            <p className="text-[color:var(--glass-muted)] text-center py-8">Settings not available</p>
+            <p className="text-sm text-muted-fg py-6 text-center">
+              Settings unavailable.
+            </p>
           )}
         </div>
+      </section>
 
-        {/* System Logs */}
-        <div className="glass rounded-xl border border-[color:var(--glass-border)] p-5 sm:p-6 flex flex-col">
-          <div className="flex items-center justify-between mb-5">
-            <h2 className="text-lg font-bold text-[color:var(--glass-text)]">System Logs</h2>
-            <button
-              onClick={fetchSystemLogs}
-              className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-violet-600 hover:bg-violet-500 text-white transition"
-            >
-              Refresh
-            </button>
-          </div>
+      {/* Logs */}
+      <section className="card flex flex-col">
+        <div className="flex items-center justify-between p-5 border-b border-default">
+          <h2 className="text-base font-semibold tracking-tight text-base-fg">
+            System logs
+          </h2>
+          <button onClick={fetchSystemLogs} className="btn btn-secondary btn-sm">
+            Refresh
+          </button>
+        </div>
 
+        <div className="p-5 flex-1">
           {systemLogs.length === 0 ? (
-            <div className="flex-1 flex items-center justify-center py-10 text-[color:var(--glass-muted)] text-sm">
-              No logs available
-            </div>
+            <p className="text-sm text-muted-fg py-12 text-center">
+              No logs available.
+            </p>
           ) : (
-            <div className="flex-1 space-y-2 max-h-[420px] overflow-y-auto pr-1">
-              {systemLogs.map((log, idx) => (
-                <div
-                  key={log.id || idx}
-                  className="flex items-start gap-3 p-3 rounded-lg bg-white/5 border border-[color:var(--glass-border)] text-sm"
-                >
-                  <InformationCircleIcon className="w-4 h-4 text-violet-400 shrink-0 mt-0.5" />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-[color:var(--glass-text)] text-xs leading-relaxed">{log.message}</p>
-                    <p className="text-[color:var(--glass-muted)] text-[10px] mt-1">
-                      {log.timestamp ? new Date(log.timestamp).toLocaleString() : "N/A"}
+            <ul className="divide-y divide-default border-y border-default max-h-[420px] overflow-y-auto">
+              {systemLogs.map((log) => (
+                <li key={log.id || log.timestamp} className="py-3 flex items-start gap-3 text-sm">
+                  <Info className="h-4 w-4 mt-0.5 text-subtle-fg shrink-0" />
+                  <div>
+                    <p className="text-base-fg leading-relaxed">{log.message}</p>
+                    <p className="text-xs text-subtle-fg mt-0.5 tabular-nums">
+                      {log.timestamp ? new Date(log.timestamp).toLocaleString() : "—"}
                     </p>
                   </div>
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
           )}
         </div>
-
-      </div>
-    </m.div>
+      </section>
+    </div>
   );
 }
