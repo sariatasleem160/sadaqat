@@ -11,12 +11,12 @@ export default function AnalyticsTab({
   return (
     <div className="space-y-6">
       <section className="card">
-        <div className="flex items-center justify-between p-5 border-b border-default">
+        <div className="flex items-center justify-between p-6 border-b border-default">
           <div>
-            <h2 className="text-base font-semibold tracking-tight text-base-fg">
+            <h2 className="text-xl font-semibold tracking-tight text-base-fg">
               Verification analytics
             </h2>
-            <p className="text-xs text-muted-fg mt-1">
+            <p className="text-sm text-muted-fg mt-1">
               Volume and breakdown across content types.
             </p>
           </div>
@@ -25,7 +25,7 @@ export default function AnalyticsTab({
           </button>
         </div>
 
-        <div className="p-5 space-y-6">
+        <div className="p-6 space-y-6">
           {loadingVerifications ? (
             <p className="text-sm text-muted-fg py-6 text-center">Loading…</p>
           ) : (
@@ -37,10 +37,12 @@ export default function AnalyticsTab({
                   { label: "Completed", value: verificationStats?.completed || 0 },
                   { label: "Failed",    value: verificationStats?.failed    || 0 },
                 ].map(({ label, value }) => (
-                  <div key={label} className="bg-surface p-4">
-                    <p className="text-xs text-subtle-fg">{label}</p>
+                  <div key={label} className="bg-surface p-5">
+                    <p className="text-xs uppercase tracking-wider font-medium text-subtle-fg">
+                      {label}
+                    </p>
                     <p
-                      className="font-serif text-3xl tabular-nums leading-none mt-2"
+                      className="font-serif text-4xl tabular-nums leading-none mt-3"
                       style={{ fontFamily: "var(--font-serif)" }}
                     >
                       {value}
@@ -60,18 +62,20 @@ export default function AnalyticsTab({
                     ].map(({ type, value, Icon }) => (
                       <div
                         key={type}
-                        className="bg-surface p-4 flex items-center justify-between"
+                        className="bg-surface p-5 flex items-center justify-between"
                       >
                         <div>
-                          <p className="text-xs text-subtle-fg">{type}</p>
+                          <p className="text-xs uppercase tracking-wider font-medium text-subtle-fg">
+                            {type}
+                          </p>
                           <p
-                            className="font-serif text-2xl tabular-nums mt-1"
+                            className="font-serif text-3xl tabular-nums leading-none mt-2"
                             style={{ fontFamily: "var(--font-serif)" }}
                           >
                             {value || 0}
                           </p>
                         </div>
-                        <Icon className="h-4 w-4 text-subtle-fg" />
+                        <Icon className="h-5 w-5 text-subtle-fg" />
                       </div>
                     ))}
                   </div>
@@ -83,8 +87,8 @@ export default function AnalyticsTab({
       </section>
 
       <section className="card">
-        <div className="p-5 border-b border-default">
-          <h3 className="text-base font-semibold tracking-tight text-base-fg">
+        <div className="p-6 border-b border-default">
+          <h3 className="text-xl font-semibold tracking-tight text-base-fg">
             Recent verifications
           </h3>
         </div>
@@ -98,10 +102,10 @@ export default function AnalyticsTab({
             <table className="w-full min-w-[560px] text-sm">
               <thead>
                 <tr className="border-b border-default text-left text-xs text-subtle-fg uppercase tracking-wider">
-                  <th className="px-5 py-3 font-medium">Type</th>
-                  <th className="px-5 py-3 font-medium">Status</th>
-                  <th className="px-5 py-3 font-medium">User</th>
-                  <th className="px-5 py-3 font-medium">Date</th>
+                  <th className="px-6 py-3.5 font-medium">Type</th>
+                  <th className="px-6 py-3.5 font-medium">Status</th>
+                  <th className="px-6 py-3.5 font-medium">User</th>
+                  <th className="px-6 py-3.5 font-medium">Date</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-default">
@@ -115,14 +119,14 @@ export default function AnalyticsTab({
                       : "badge-danger";
                   return (
                     <tr key={v._id} className="hover:bg-surface-2">
-                      <td className="px-5 py-3 capitalize text-base-fg">{v.type || "—"}</td>
-                      <td className="px-5 py-3">
+                      <td className="px-6 py-3.5 capitalize text-base-fg">{v.type || "—"}</td>
+                      <td className="px-6 py-3.5">
                         <span className={`badge ${cls}`}>{status}</span>
                       </td>
-                      <td className="px-5 py-3 text-muted-fg truncate max-w-[200px]">
+                      <td className="px-6 py-3.5 text-muted-fg truncate max-w-[200px]">
                         {v.userEmail || "—"}
                       </td>
-                      <td className="px-5 py-3 text-muted-fg text-xs tabular-nums">
+                      <td className="px-6 py-3.5 text-muted-fg text-xs tabular-nums">
                         {v.createdAt ? new Date(v.createdAt).toLocaleDateString() : "—"}
                       </td>
                     </tr>

@@ -15,16 +15,16 @@ export default function SettingsTab({
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       {/* Settings */}
       <section className="card">
-        <div className="p-5 border-b border-default">
-          <h2 className="text-base font-semibold tracking-tight text-base-fg">
+        <div className="p-6 border-b border-default">
+          <h2 className="text-xl font-semibold tracking-tight text-base-fg">
             System settings
           </h2>
-          <p className="text-xs text-muted-fg mt-1">
+          <p className="text-sm text-muted-fg mt-1">
             Tune limits and approvals.
           </p>
         </div>
 
-        <div className="p-5 space-y-5">
+        <div className="p-6 space-y-5">
           {loadingSettings ? (
             <p className="text-sm text-muted-fg py-6 text-center">Loading…</p>
           ) : systemSettings ? (
@@ -97,8 +97,8 @@ export default function SettingsTab({
 
       {/* Logs */}
       <section className="card flex flex-col">
-        <div className="flex items-center justify-between p-5 border-b border-default">
-          <h2 className="text-base font-semibold tracking-tight text-base-fg">
+        <div className="flex items-center justify-between p-6 border-b border-default">
+          <h2 className="text-xl font-semibold tracking-tight text-base-fg">
             System logs
           </h2>
           <button onClick={fetchSystemLogs} className="btn btn-secondary btn-sm">
@@ -106,7 +106,7 @@ export default function SettingsTab({
           </button>
         </div>
 
-        <div className="p-5 flex-1">
+        <div className="p-6 flex-1">
           {systemLogs.length === 0 ? (
             <p className="text-sm text-muted-fg py-12 text-center">
               No logs available.

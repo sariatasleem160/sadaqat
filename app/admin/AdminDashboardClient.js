@@ -356,7 +356,7 @@ export default function AdminDashboardClient({ user }) {
           </span>
         </div>
 
-        <div className="container-page py-10 max-w-6xl space-y-8">
+        <div className="px-6 lg:px-10 py-10 space-y-8">
           {/* Header */}
           <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
             <div>
@@ -386,10 +386,12 @@ export default function AdminDashboardClient({ user }) {
               { label: "New (7d)",     value: loadingStats ? "—" : stats?.users?.new             ?? 0 },
               { label: "Pending verifs", value: loadingStats ? "—" : stats?.verifications?.pending ?? 0 },
             ].map(({ label, value }) => (
-              <div key={label} className="bg-surface p-5">
-                <p className="text-xs text-subtle-fg">{label}</p>
+              <div key={label} className="bg-surface p-5 sm:p-6">
+                <p className="text-xs uppercase tracking-wider font-medium text-subtle-fg">
+                  {label}
+                </p>
                 <p
-                  className="font-serif text-3xl tabular-nums leading-none mt-2"
+                  className="font-serif text-4xl sm:text-5xl tabular-nums leading-none mt-3"
                   style={{ fontFamily: "var(--font-serif)" }}
                 >
                   {value}
@@ -401,7 +403,7 @@ export default function AdminDashboardClient({ user }) {
           {/* Overview shortcut grid */}
           {activeTab === null && (
             <section>
-              <h2 className="text-base font-semibold tracking-tight text-base-fg mb-4">
+              <h2 className="text-xl font-semibold tracking-tight text-base-fg mb-4">
                 Quick access
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-default border border-default rounded-xl overflow-hidden">
@@ -410,17 +412,17 @@ export default function AdminDashboardClient({ user }) {
                     key={id}
                     type="button"
                     onClick={() => navigate(id)}
-                    className="bg-surface p-5 text-left hover:bg-surface-2 transition-colors flex items-start gap-4"
+                    className="bg-surface p-5 sm:p-6 text-left hover:bg-surface-2 transition-colors flex items-start gap-4"
                   >
                     <span
-                      className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-default text-base-fg"
+                      className="inline-flex h-11 w-11 items-center justify-center rounded-md border border-default text-base-fg"
                       style={{ background: "var(--surface-2)" }}
                     >
                       <Icon className="h-4 w-4" />
                     </span>
                     <div>
-                      <h3 className="text-sm font-semibold text-base-fg">{label}</h3>
-                      <p className="text-xs text-muted-fg mt-1">
+                      <h3 className="text-base font-semibold text-base-fg">{label}</h3>
+                      <p className="text-sm text-muted-fg mt-1">
                         Open the {label.toLowerCase()} view.
                       </p>
                     </div>

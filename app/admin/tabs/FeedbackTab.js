@@ -88,10 +88,10 @@ export default function FeedbackTab() {
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-          <h2 className="text-base font-semibold tracking-tight text-base-fg">
+          <h2 className="text-xl font-semibold tracking-tight text-base-fg">
             User feedback
           </h2>
-          <p className="text-xs text-muted-fg mt-1">
+          <p className="text-sm text-muted-fg mt-1">
             Ratings and comments from real verifications.
           </p>
         </div>
@@ -102,22 +102,26 @@ export default function FeedbackTab() {
 
       {/* Summary */}
       <div className="grid grid-cols-2 gap-px bg-default border border-default rounded-md overflow-hidden">
-        <div className="bg-surface p-5">
-          <p className="text-xs text-subtle-fg">Average rating</p>
-          <div className="mt-2 flex items-baseline gap-3">
+        <div className="bg-surface p-5 sm:p-6">
+          <p className="text-xs uppercase tracking-wider font-medium text-subtle-fg">
+            Average rating
+          </p>
+          <div className="mt-3 flex items-baseline gap-3">
             <span
-              className="font-serif text-3xl tabular-nums leading-none"
+              className="font-serif text-4xl tabular-nums leading-none"
               style={{ fontFamily: "var(--font-serif)" }}
             >
               {avgRating}
             </span>
-            <Stars rating={Math.round(parseFloat(avgRating))} size={14} />
+            <Stars rating={Math.round(parseFloat(avgRating))} size={16} />
           </div>
         </div>
-        <div className="bg-surface p-5">
-          <p className="text-xs text-subtle-fg">Total reviews</p>
+        <div className="bg-surface p-5 sm:p-6">
+          <p className="text-xs uppercase tracking-wider font-medium text-subtle-fg">
+            Total reviews
+          </p>
           <p
-            className="mt-2 font-serif text-3xl tabular-nums leading-none"
+            className="mt-3 font-serif text-4xl tabular-nums leading-none"
             style={{ fontFamily: "var(--font-serif)" }}
           >
             {total}

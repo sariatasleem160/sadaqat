@@ -96,7 +96,7 @@ export default function UploadPage() {
   const failed    = loadingStats ? "—" : stats?.stats?.failed ?? 0;
 
   return (
-    <div className="container-page py-10 space-y-10 max-w-5xl">
+    <div className="px-6 lg:px-10 py-10 space-y-10">
       {/* Greeting */}
       <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div>
@@ -132,17 +132,22 @@ export default function UploadPage() {
             { label: "Pending",   value: pending,   Icon: Clock },
             { label: "Failed",    value: failed,    Icon: XCircle },
           ].map(({ label, value, Icon }) => (
-            <div key={label} className="bg-surface p-5 flex items-center justify-between">
+            <div
+              key={label}
+              className="bg-surface p-5 sm:p-6 flex items-start justify-between"
+            >
               <div>
-                <p className="text-xs text-subtle-fg">{label}</p>
+                <p className="text-xs uppercase tracking-wider font-medium text-subtle-fg">
+                  {label}
+                </p>
                 <p
-                  className="font-serif text-3xl tabular-nums leading-none mt-2"
+                  className="font-serif text-4xl sm:text-5xl tabular-nums leading-none mt-3"
                   style={{ fontFamily: "var(--font-serif)" }}
                 >
                   {value}
                 </p>
               </div>
-              <Icon className="h-4 w-4 text-subtle-fg" />
+              <Icon className="h-5 w-5 text-subtle-fg" />
             </div>
           ))}
         </div>
@@ -152,7 +157,7 @@ export default function UploadPage() {
       <section className="space-y-4">
         <div className="flex items-end justify-between">
           <div>
-            <h2 className="text-lg font-semibold tracking-tight text-base-fg">
+            <h2 className="text-xl font-semibold tracking-tight text-base-fg">
               Start a verification
             </h2>
             <p className="text-sm text-muted-fg mt-1">

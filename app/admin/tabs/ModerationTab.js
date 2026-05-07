@@ -12,12 +12,12 @@ export default function ModerationTab({
 
   return (
     <section className="card">
-      <div className="flex items-center justify-between p-5 border-b border-default">
+      <div className="flex items-center justify-between p-6 border-b border-default">
         <div>
-          <h2 className="text-base font-semibold tracking-tight text-base-fg">
+          <h2 className="text-xl font-semibold tracking-tight text-base-fg">
             Content moderation
           </h2>
-          <p className="text-xs text-muted-fg mt-1">
+          <p className="text-sm text-muted-fg mt-1">
             {pending.length} item{pending.length !== 1 ? "s" : ""} awaiting review.
           </p>
         </div>
@@ -26,7 +26,7 @@ export default function ModerationTab({
         </button>
       </div>
 
-      <div className="p-5">
+      <div className="p-6">
         {loadingVerifications ? (
           <p className="text-sm text-muted-fg py-8 text-center">Loading…</p>
         ) : pending.length === 0 ? (
