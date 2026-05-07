@@ -5,6 +5,27 @@ import { useRouter } from "next/navigation";
 import MotionProvider, { m } from "../components/MotionProvider";
 import { CheckCircle2, XCircle, AlertTriangle, HelpCircle, ExternalLink } from "lucide-react";
 import ChatWidget from "../../components/ChatWidget";
+import { useSession } from "../components/SessionProvider";
+
+function StarRating({ value, onChange }) {
+  const [hovered, setHovered] = useState(0);
+  return (
+    <div className="flex gap-1">
+      {[1, 2, 3, 4, 5].map((n) => (
+        <button
+          key={n}
+          type="button"
+          onMouseEnter={() => setHovered(n)}
+          onMouseLeave={() => setHovered(0)}
+          onClick={() => onChange(n)}
+          className="text-3xl transition-transform hover:scale-110 focus:outline-none leading-none"
+        >
+          <span className={(hovered || value) >= n ? "text-amber-400" : "text-gray-500/30"}>★</span>
+        </button>
+      ))}
+    </div>
+  );
+}
 
 const LABEL_CONFIG = {
   REAL: {
@@ -45,7 +66,15 @@ const DEFAULT_ANALYSIS = [
 
 export default function VerificationResult() {
   const router = useRouter();
+  const { user } = useSession();
   const [result, setResult] = useState(null);
+
+  // Feedback state
+  const [fbRating,    setFbRating]    = useState(0);
+  const [fbComment,   setFbComment]   = useState("");
+  const [fbSubmitting, setFbSubmitting] = useState(false);
+  const [fbDone,      setFbDone]      = useState(false);
+  const [fbError,     setFbError]     = useState("");
 
   useEffect(() => {
     const raw = sessionStorage.getItem("verificationResult");
@@ -54,6 +83,30 @@ export default function VerificationResult() {
       catch { setResult(null); }
     }
   }, []);
+
+  const submitFeedback = async () => {
+    if (!fbRating) { setFbError("Please select a star rating."); return; }
+    setFbError(""); setFbSubmitting(true);
+    try {
+      const res = await fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          rating: fbRating,
+          comment: fbComment,
+          verificationType: "text",
+          resultLabel: result?.label || "UNCERTAIN",
+          confidence:  result?.confidence ?? 0,
+        }),
+      });
+      if (res.ok) setFbDone(true);
+      else {
+        const d = await res.json();
+        setFbError(d.error || "Failed to submit. Please try again.");
+      }
+    } catch { setFbError("Network error. Please try again."); }
+    finally { setFbSubmitting(false); }
+  };
 
   const status       = result?.label        || "UNCERTAIN";
   const confidence   = result?.confidence   ?? 0;
@@ -84,10 +137,10 @@ export default function VerificationResult() {
             {/* Header */}
             <div className="flex items-center mb-5 relative">
               <button
-                onClick={() => router.back()}
+                onClick={() => router.push("/upload/content")}
                 className="text-[color:var(--glass-muted)] text-xs sm:text-sm hover:text-[color:var(--glass-text)] transition"
               >
-                ← Back
+                ← Verify New
               </button>
               <h1 className="font-bold absolute left-1/2 -translate-x-1/2 text-base sm:text-lg text-[color:var(--glass-text)]">
                 Verification Result
@@ -263,6 +316,48 @@ export default function VerificationResult() {
             <p className="text-[10px] text-[color:var(--glass-muted)] mt-4 text-center">
               {new Date().toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}
             </p>
+
+            {/* ── Feedback section (logged-in users only) ── */}
+            {user && (
+              <m.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 1.4, duration: 0.45 }}
+                className="mt-5 rounded-2xl border border-[color:var(--glass-border)] bg-white/3 p-4"
+              >
+                {fbDone ? (
+                  <div className="flex flex-col items-center gap-2 py-3">
+                    <CheckCircle2 className="w-7 h-7 text-emerald-400" />
+                    <p className="text-sm font-bold text-emerald-400">Thanks for your feedback!</p>
+                    <p className="text-xs text-[color:var(--glass-muted)]">Your rating helps us improve Sadaqat.</p>
+                  </div>
+                ) : (
+                  <>
+                    <p className="text-xs font-bold text-[color:var(--glass-text)] text-center mb-3">How accurate was this result?</p>
+                    <div className="flex justify-center mb-3">
+                      <StarRating value={fbRating} onChange={setFbRating} />
+                    </div>
+                    <textarea
+                      value={fbComment}
+                      onChange={(e) => setFbComment(e.target.value)}
+                      rows={2}
+                      placeholder="Want to say something? (optional)"
+                      className="w-full rounded-xl border border-[color:var(--field-border)] bg-[color:var(--field-bg)] text-[color:var(--glass-text)] text-xs p-2.5 focus:outline-none focus:ring-2 focus:ring-sky-500 resize-none placeholder:text-[color:var(--glass-muted)]"
+                    />
+                    {fbError && (
+                      <p className="text-[11px] text-rose-400 mt-1.5 text-center">{fbError}</p>
+                    )}
+                    <button
+                      onClick={submitFeedback}
+                      disabled={fbSubmitting}
+                      className="mt-3 w-full py-2 rounded-xl bg-gradient-to-r from-sky-500 to-violet-500 hover:opacity-90 text-white text-xs font-bold transition disabled:opacity-50"
+                    >
+                      {fbSubmitting ? "Submitting…" : "Submit Feedback"}
+                    </button>
+                  </>
+                )}
+              </m.div>
+            )}
           </div>
         </m.div>
 

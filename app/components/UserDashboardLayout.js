@@ -9,6 +9,7 @@ import {
   ArrowUpTrayIcon,
   DocumentCheckIcon,
   ChatBubbleLeftRightIcon,
+  ChatBubbleBottomCenterTextIcon,
   Bars3Icon,
   XMarkIcon,
   ChevronLeftIcon,
@@ -17,10 +18,11 @@ import {
 } from "@heroicons/react/24/outline";
 
 const NAV_ITEMS = [
-  { href: "/upload",             label: "Dashboard",  icon: HomeIcon,                 section: "Overview"     },
-  { href: "/upload/content",     label: "Verify",     icon: ArrowUpTrayIcon,          section: "Verification" },
-  { href: "/verificationResult", label: "Results",    icon: DocumentCheckIcon,        section: "Verification" },
-  { href: "/chatbot",            label: "AI Chatbot", icon: ChatBubbleLeftRightIcon,  section: "Tools"        },
+  { href: "/upload",             label: "Dashboard",  icon: HomeIcon,                          section: "Overview"     },
+  { href: "/upload/content",     label: "Verify",     icon: ArrowUpTrayIcon,                   section: "Verification" },
+  { href: "/verificationResult", label: "Results",    icon: DocumentCheckIcon,                 section: "Verification" },
+  { href: "/chatbot",            label: "AI Chatbot", icon: ChatBubbleLeftRightIcon,            section: "Tools"        },
+  { href: "/feedback",           label: "Feedback",   icon: ChatBubbleBottomCenterTextIcon,     section: "Tools"        },
 ];
 
 export default function UserDashboardLayout({ children }) {

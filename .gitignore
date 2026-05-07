@@ -44,3 +44,12 @@ next-env.d.ts
 
 # Large ML model files
 python-api/model/
+
+# Payment proof uploads (server-side, not for git)
+/uploads/
+
+# Python
+python-api/.venv/
+python-api/__pycache__/
+**/__pycache__/
+*.pyc

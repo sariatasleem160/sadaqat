@@ -98,7 +98,7 @@ function buildGeminiPrompt({ message, verification, history = [] }) {
   const historyText = history.map(msg => `${msg.role === 'user' ? 'User' : 'Bot'}: ${msg.text}`).join("\n");
 
   return [
-    "You are VerifyBot for the FYP project 'Sadaqat'.",
+    "You are VerifyBot, the assistant for Sadaqat.",
     "You must follow these rules strictly:",
     "",
     "MODE SELECTION:",

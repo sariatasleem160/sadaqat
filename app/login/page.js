@@ -5,6 +5,15 @@ import { EyeIcon, EyeSlashIcon, CheckCircleIcon, ExclamationCircleIcon } from "@
 import MotionProvider, { m } from "../components/MotionProvider";
 import { useRouter } from "next/navigation";
 import { useSession } from "../components/SessionProvider";
+import EmailInput from "../components/EmailInput";
+
+function getGreeting() {
+  const h = new Date().getHours();
+  if (h < 12) return "Good Morning";
+  if (h < 17) return "Good Afternoon";
+  if (h < 21) return "Good Evening";
+  return "Good Night";
+}
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -58,7 +67,7 @@ export default function LoginPage() {
           setStep("otp");
           setIsNewUser(false);
         } else {
-          setSuccess("Login successful! Redirecting…");
+          setSuccess({ greeting: getGreeting(), username: data.user?.username || "there" });
           const redirectPath = data.user?.role === "admin" ? "/admin" : "/upload";
           login(data.user);
           router.refresh();
@@ -196,19 +205,10 @@ export default function LoginPage() {
             >
               {step === "form" ? (
                 <>
-                  {/* Email and Password inputs remain the same */}
-                  <div className="relative">
-                    <input
-                      type="email"
-                      placeholder="Email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      className="peer w-full p-4 pt-6 rounded-lg border border-[color:var(--field-border)] bg-[color:var(--field-bg)] focus:outline-none focus:ring-2 focus:ring-sky-500 transition duration-300 placeholder-transparent text-[color:var(--glass-text)]"
-                    />
-                    <label className="absolute left-3 top-2 text-[color:var(--glass-muted)] text-sm transition-all peer-placeholder-shown:top-4 peer-placeholder-shown:text-base peer-placeholder-shown:text-[color:var(--glass-muted)] peer-focus:top-2 peer-focus:text-sm peer-focus:text-sky-600">
-                      Email
-                    </label>
-                  </div>
+                  <EmailInput
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
 
                   <div className="relative">
                     <input
@@ -296,8 +296,10 @@ export default function LoginPage() {
                 >
                   <CheckCircleIcon className="w-5 h-5 text-emerald-400 shrink-0" />
                   <div>
-                    <p className="text-sm font-bold text-emerald-400">Welcome back!</p>
-                    <p className="text-xs text-emerald-300/80 mt-0.5">{success}</p>
+                    <p className="text-sm font-bold text-emerald-400">
+                      {success.greeting}, {success.username}!
+                    </p>
+                    <p className="text-xs text-emerald-300/80 mt-0.5">Redirecting to your dashboard…</p>
                   </div>
                 </m.div>
               )}

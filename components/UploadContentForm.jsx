@@ -3,10 +3,13 @@
 import { m } from "../app/components/MotionProvider";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import {
   DocumentTextIcon,
   PhotoIcon,
   VideoCameraIcon,
+  ExclamationTriangleIcon,
+  ArrowUpRightIcon,
 } from "@heroicons/react/24/outline";
 
 const fadeInUp = {
@@ -49,8 +52,20 @@ export default function UploadContentForm({ type }) {
   const [errorMessage, setErrorMessage] = useState("");
   const [isDragging, setIsDragging] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [quota, setQuota] = useState(null);
   const uploadRef = useRef(null);
   const fileInputRef = useRef(null);
+
+  // Fetch quota only for the text type
+  useEffect(() => {
+    if (normalizedType !== "text") return;
+    let cancelled = false;
+    fetch("/api/user/quota")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => { if (!cancelled && data) setQuota(data); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [normalizedType]);
 
   const validateFile = (fileToValidate) => {
     const maxSizeBytes = 25 * 1024 * 1024;
@@ -111,13 +126,20 @@ export default function UploadContentForm({ type }) {
 
     setIsLoading(true);
     try {
-      const res = await fetch("/api/verify", {
-        method: "POST",
+      const res  = await fetch("/api/verify", {
+        method:  "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: textToVerify }),
+        body:    JSON.stringify({ text: textToVerify }),
       });
 
       const data = await res.json();
+
+      if (res.status === 429) {
+        // Quota exceeded — refresh the quota state to show updated UI
+        setQuota((prev) => prev ? { ...prev, remaining: 0, used: data.limit ?? prev.limit } : prev);
+        setErrorMessage(data.error || "Daily limit reached.");
+        return;
+      }
 
       if (!res.ok) {
         setErrorMessage(data.error || "Verification failed. Please try again.");
@@ -125,7 +147,7 @@ export default function UploadContentForm({ type }) {
       }
 
       sessionStorage.setItem("verificationResult", JSON.stringify(data));
-      router.push("/verification");
+      router.push("/verificationResult");
     } catch {
       setErrorMessage("Could not connect to the verification service. Please try again.");
     } finally {
@@ -259,24 +281,91 @@ export default function UploadContentForm({ type }) {
           </m.div>
         )}
 
-        {canSubmit && (
-          <m.button
+        {/* Quota indicator — text type only */}
+        {normalizedType === "text" && quota && (
+          <m.div variants={fadeInUp} className="mt-5">
+            {quota.limit === null ? (
+              <div className="flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+                <p className="text-xs text-emerald-400 font-semibold">Unlimited verifications on your plan</p>
+              </div>
+            ) : (
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <p className={`text-xs font-semibold ${
+                    quota.remaining === 0 ? "text-rose-400"
+                    : quota.remaining <= 2 ? "text-amber-400"
+                    : "text-[color:var(--glass-muted)]"
+                  }`}>
+                    {quota.remaining === 0
+                      ? "Daily limit reached"
+                      : `${quota.remaining} of ${quota.limit} free verifications remaining today`}
+                  </p>
+                  <span className="text-[10px] text-[color:var(--glass-muted)]">
+                    Resets at midnight UTC
+                  </span>
+                </div>
+                <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-all duration-500 ${
+                      quota.remaining === 0 ? "bg-rose-500"
+                      : quota.remaining <= 2 ? "bg-amber-400"
+                      : "bg-emerald-400"
+                    }`}
+                    style={{ width: `${Math.min(100, Math.round((quota.used / quota.limit) * 100))}%` }}
+                  />
+                </div>
+              </div>
+            )}
+          </m.div>
+        )}
+
+        {/* Blocked state — limit reached */}
+        {normalizedType === "text" && quota?.remaining === 0 && quota?.limit !== null ? (
+          <m.div
             variants={fadeInUp}
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.97 }}
-            onClick={handleUpload}
-            disabled={isLoading}
-            className="w-full mt-5 bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-600 hover:to-indigo-600 text-white text-sm sm:text-base font-semibold py-3 rounded-2xl transition-all duration-300 shadow-md hover:shadow-xl disabled:opacity-60 disabled:cursor-not-allowed"
-            type="button"
+            className="mt-5 rounded-2xl border border-rose-500/30 bg-rose-500/8 p-5 flex flex-col items-center text-center gap-3"
           >
-            {isLoading ? "Verifying…" : "Verify Now"}
-          </m.button>
+            <div className="w-11 h-11 rounded-2xl bg-rose-500/15 flex items-center justify-center">
+              <ExclamationTriangleIcon className="w-6 h-6 text-rose-400" />
+            </div>
+            <div>
+              <p className="text-sm font-bold text-rose-400 mb-1">Daily free limit reached</p>
+              <p className="text-xs text-[color:var(--glass-muted)] leading-relaxed max-w-xs">
+                You&apos;ve used all {quota.limit} free verifications for today.
+                Your limit resets automatically at midnight UTC.
+              </p>
+            </div>
+            <div className="flex items-center gap-3 mt-1">
+              <Link
+                href="/pricing"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-sky-500 px-4 py-2 text-xs font-bold text-white shadow-md hover:shadow-lg hover:shadow-violet-500/25 transition-all"
+              >
+                Upgrade plan <ArrowUpRightIcon className="w-3.5 h-3.5" />
+              </Link>
+              <span className="text-[10px] text-[color:var(--glass-muted)]">or wait until tomorrow</span>
+            </div>
+          </m.div>
+        ) : (
+          canSubmit && (
+            <m.button
+              variants={fadeInUp}
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.97 }}
+              onClick={handleUpload}
+              disabled={isLoading}
+              className="w-full mt-5 bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-600 hover:to-indigo-600 text-white text-sm sm:text-base font-semibold py-3 rounded-2xl transition-all duration-300 shadow-md hover:shadow-xl disabled:opacity-60 disabled:cursor-not-allowed"
+              type="button"
+            >
+              {isLoading ? "Verifying…" : "Verify Now"}
+            </m.button>
+          )
         )}
 
         {errorMessage && (
           <m.p
             variants={fadeInUp}
-            className="mt-4 text-sm font-semibold text-red-500"
+            className="mt-4 text-sm font-semibold text-rose-400"
           >
             {errorMessage}
           </m.p>

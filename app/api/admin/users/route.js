@@ -42,6 +42,37 @@ export async function GET(request) {
   }
 }
 
+// DELETE - Remove a user (admin cannot delete themselves)
+export async function DELETE(request) {
+  try {
+    const auth = await requireRole(["admin"]);
+    if (auth.error) return NextResponse.json({ error: auth.error }, { status: auth.status });
+
+    const { email } = await request.json();
+    if (!email) return NextResponse.json({ error: "Email is required" }, { status: 400 });
+
+    if (email === auth.session.email) {
+      return NextResponse.json({ error: "You cannot delete your own account" }, { status: 403 });
+    }
+
+    const db    = await getDb();
+    const users = db.collection("users");
+    const user  = await users.findOne({ email }, { projection: { role: 1 } });
+    if (!user) return NextResponse.json({ error: "User not found" }, { status: 404 });
+
+    await users.deleteOne({ email });
+
+    // Clean up related data
+    try { await db.collection("subscriptions").deleteMany({ email }); } catch (_) {}
+    try { await db.collection("feedbacks").deleteMany({ email });     } catch (_) {}
+
+    return NextResponse.json({ message: "User deleted successfully" });
+  } catch (error) {
+    console.error("Delete user error:", error);
+    return NextResponse.json({ error: "An error occurred while deleting the user" }, { status: 500 });
+  }
+}
+
 // PUT - Update user role
 export async function PUT(request) {
   try {

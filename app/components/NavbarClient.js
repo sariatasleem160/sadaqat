@@ -109,6 +109,7 @@ export default function NavbarClient() {
                   { href: "/features", label: "Features" },
                   { href: "/working", label: "How it Works" },
                   { href: "/pricing", label: "Pricing" },
+                  { href: "/contact", label: "Contact" },
                 ]
             ).map((link) => {
               const isActive = pathname === link.href;
@@ -149,6 +150,7 @@ export default function NavbarClient() {
                   { href: "/features", label: "Features" },
                   { href: "/working", label: "How it Works" },
                   { href: "/pricing", label: "Pricing" },
+                  { href: "/contact", label: "Contact" },
                 ]
             ).map((link) => (
               <Link

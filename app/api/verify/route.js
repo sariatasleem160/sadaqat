@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getDb } from "../../lib/mongodb";
 import { getSession } from "../../lib/session";
+import { checkAndIncrementQuota } from "../../lib/quota";
 
 const PYTHON_API = process.env.PYTHON_API_URL || "http://localhost:8000";
 
@@ -15,6 +16,39 @@ export async function POST(req) {
     );
   }
 
+  // ── Resolve user + enforce quota before calling the ML service ──
+  const session   = await getSession();
+  const userEmail = session?.email || "anonymous";
+  const db        = await getDb();
+
+  if (userEmail !== "anonymous") {
+    const user = await db.collection("users").findOne(
+      { email: userEmail },
+      { projection: { subscriptionPlan: 1, subscriptionExpiry: 1 } }
+    );
+    const plan   = user?.subscriptionPlan || "free";
+    const expiry = user?.subscriptionExpiry || null;
+    const active = expiry ? new Date(expiry) > new Date() : true;
+    const effectivePlan = active ? plan : "free";
+
+    const quota = await checkAndIncrementQuota(userEmail, effectivePlan);
+
+    if (!quota.allowed) {
+      return NextResponse.json(
+        {
+          error:        "Daily free limit reached. Please wait until tomorrow or upgrade your subscription.",
+          limitReached: true,
+          used:         quota.used,
+          limit:        quota.limit,
+          remaining:    0,
+          resetsAt:     quota.resetsAt,
+        },
+        { status: 429 }
+      );
+    }
+  }
+
+  // ── Call Python ML service ──
   let pyData;
   try {
     const pyRes = await fetch(`${PYTHON_API}/predict`, {
@@ -42,10 +76,6 @@ export async function POST(req) {
   const { label, confidence, entities, sources, fact_verdict } = pyData;
   const analysis = buildAnalysis(label, confidence, entities, fact_verdict);
 
-  const session   = await getSession();
-  const userEmail = session?.email || "anonymous";
-
-  const db       = await getDb();
   const inserted = await db.collection("verifications").insertOne({
     userEmail,
     inputText: text,

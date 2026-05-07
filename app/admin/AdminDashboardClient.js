@@ -16,6 +16,10 @@ import {
   XMarkIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  CreditCardIcon,
+  StarIcon,
+  TrashIcon,
+  ExclamationTriangleIcon,
 } from "@heroicons/react/24/outline";
 
 const AnalyticsTab = dynamic(() => import("./tabs/AnalyticsTab"), {
@@ -42,12 +46,30 @@ const SettingsTab = dynamic(() => import("./tabs/SettingsTab"), {
   ),
 });
 
+const SubscriptionsTab = dynamic(() => import("./tabs/SubscriptionsTab"), {
+  loading: () => (
+    <div className="glass rounded-xl p-6 border border-[color:var(--glass-border)] text-[color:var(--glass-muted)]">
+      Loading subscriptions…
+    </div>
+  ),
+});
+
+const FeedbackTab = dynamic(() => import("./tabs/FeedbackTab"), {
+  loading: () => (
+    <div className="glass rounded-xl p-6 border border-[color:var(--glass-border)] text-[color:var(--glass-muted)]">
+      Loading feedback…
+    </div>
+  ),
+});
+
 const NAV_ITEMS = [
-  { id: null,          label: "Dashboard",  icon: HomeIcon,        section: "Overview"   },
-  { id: "overview",    label: "Users",      icon: UsersIcon,       section: "Management" },
-  { id: "analytics",   label: "Analytics",  icon: ChartBarIcon,    section: "Management" },
-  { id: "moderation",  label: "Moderation", icon: ShieldCheckIcon, section: "Management" },
-  { id: "settings",    label: "Settings",   icon: Cog6ToothIcon,   section: "System"     },
+  { id: null,              label: "Dashboard",     icon: HomeIcon,         section: "Overview"   },
+  { id: "overview",        label: "Users",         icon: UsersIcon,        section: "Management" },
+  { id: "analytics",       label: "Analytics",     icon: ChartBarIcon,     section: "Management" },
+  { id: "moderation",      label: "Moderation",    icon: ShieldCheckIcon,  section: "Management" },
+  { id: "subscriptions",   label: "Subscriptions", icon: CreditCardIcon,   section: "Management" },
+  { id: "feedback",        label: "Feedback",      icon: StarIcon,         section: "Management" },
+  { id: "settings",        label: "Settings",      icon: Cog6ToothIcon,    section: "System"     },
 ];
 
 export default function AdminDashboardClient({ user }) {
@@ -64,6 +86,8 @@ export default function AdminDashboardClient({ user }) {
   const [settingsFormData, setSettingsFormData]   = useState({});
   const [sidebarOpen, setSidebarOpen]             = useState(false);
   const [collapsed, setCollapsed]                 = useState(false);
+  const [deleteTarget, setDeleteTarget]           = useState(null); // email of user to confirm delete
+  const [deleting, setDeleting]                   = useState(false);
 
   useEffect(() => { fetchStats(); fetchUsers(); }, []);
 
@@ -94,6 +118,22 @@ export default function AdminDashboardClient({ user }) {
       if (res.ok) { fetchUsers(); fetchStats(); }
       else alert("Failed to update user role");
     } catch (e) { console.error(e); alert("Error updating user role"); }
+  };
+
+  const handleDeleteUser = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      const res = await fetch("/api/admin/users", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: deleteTarget }),
+      });
+      const data = await res.json();
+      if (res.ok) { fetchUsers(); fetchStats(); setDeleteTarget(null); }
+      else alert(data.error || "Failed to delete user");
+    } catch (e) { console.error(e); alert("Error deleting user"); }
+    finally { setDeleting(false); }
   };
 
   const fetchVerifications = async () => {
@@ -209,10 +249,12 @@ export default function AdminDashboardClient({ user }) {
   };
 
   const adminFeatures = [
-    { title: "User Management",       description: "View and manage all users, update roles and permissions",       icon: UsersIcon,       color: "from-blue-500 to-blue-600",     id: "overview"    },
-    { title: "Verification Analytics", description: "Monitor verification requests and system performance",          icon: ChartBarIcon,    color: "from-purple-500 to-purple-600", id: "analytics"   },
-    { title: "Content Moderation",    description: "Review and moderate uploaded content for verification",          icon: ShieldCheckIcon, color: "from-green-500 to-green-600",   id: "moderation"  },
-    { title: "System Settings",       description: "Configure system-wide settings and preferences",                icon: Cog6ToothIcon,   color: "from-orange-500 to-orange-600", id: "settings"    },
+    { title: "User Management",       description: "View and manage all users, update roles and permissions",       icon: UsersIcon,        color: "from-blue-500 to-blue-600",      id: "overview"       },
+    { title: "Verification Analytics", description: "Monitor verification requests and system performance",          icon: ChartBarIcon,     color: "from-purple-500 to-purple-600",  id: "analytics"      },
+    { title: "Subscriptions",         description: "Review payment proofs and approve or reject subscription requests", icon: CreditCardIcon, color: "from-sky-500 to-indigo-600",     id: "subscriptions"  },
+    { title: "User Feedback",         description: "Read star ratings and comments from verification users",         icon: StarIcon,         color: "from-amber-500 to-orange-500",   id: "feedback"       },
+    { title: "Content Moderation",    description: "Review and moderate uploaded content for verification",          icon: ShieldCheckIcon,  color: "from-green-500 to-green-600",    id: "moderation"     },
+    { title: "System Settings",       description: "Configure system-wide settings and preferences",                icon: Cog6ToothIcon,    color: "from-orange-500 to-orange-600",  id: "settings"       },
   ];
 
   return (
@@ -443,14 +485,25 @@ export default function AdminDashboardClient({ user }) {
                               {u.createdAt ? new Date(u.createdAt).toLocaleDateString() : "N/A"}
                             </td>
                             <td className="py-2.5 px-3">
-                              <select
-                                value={u.role || "user"}
-                                onChange={(e) => handleRoleChange(u.email, e.target.value)}
-                                className="text-xs border border-[color:var(--field-border)] rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-violet-500 bg-[color:var(--field-bg)] text-[color:var(--glass-text)] transition"
-                              >
-                                <option value="user">User</option>
-                                <option value="admin">Admin</option>
-                              </select>
+                              <div className="flex items-center gap-2">
+                                <select
+                                  value={u.role || "user"}
+                                  onChange={(e) => handleRoleChange(u.email, e.target.value)}
+                                  className="text-xs border border-[color:var(--field-border)] rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-violet-500 bg-[color:var(--field-bg)] text-[color:var(--glass-text)] transition"
+                                >
+                                  <option value="user">User</option>
+                                  <option value="admin">Admin</option>
+                                </select>
+                                {u.email !== user?.email && (
+                                  <button
+                                    onClick={() => setDeleteTarget(u.email)}
+                                    title="Delete user"
+                                    className="p-1.5 rounded-lg border border-rose-500/20 bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 transition shrink-0"
+                                  >
+                                    <TrashIcon className="w-3.5 h-3.5" />
+                                  </button>
+                                )}
+                              </div>
                             </td>
                           </m.tr>
                         ))}
@@ -492,9 +545,53 @@ export default function AdminDashboardClient({ user }) {
               />
             )}
 
+            {activeTab === "subscriptions" && <SubscriptionsTab />}
+            {activeTab === "feedback"      && <FeedbackTab />}
+
           </div>
         </div>
       </div>
+
+      {/* ── Delete confirmation modal ── */}
+      {deleteTarget && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => !deleting && setDeleteTarget(null)} />
+          <m.div
+            initial={{ opacity: 0, scale: 0.92 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ type: "spring", stiffness: 300, damping: 28 }}
+            className="relative glass rounded-2xl border border-rose-500/30 shadow-2xl p-6 max-w-sm w-full z-10"
+          >
+            <div className="w-12 h-12 rounded-2xl bg-rose-500/10 flex items-center justify-center mx-auto mb-4">
+              <ExclamationTriangleIcon className="w-6 h-6 text-rose-400" />
+            </div>
+            <h3 className="text-center font-bold text-[color:var(--glass-text)] mb-1">Delete User?</h3>
+            <p className="text-center text-xs text-[color:var(--glass-muted)] mb-1 leading-relaxed">
+              This will permanently delete:
+            </p>
+            <p className="text-center text-sm font-semibold text-rose-400 mb-4 break-all">{deleteTarget}</p>
+            <p className="text-center text-xs text-[color:var(--glass-muted)] mb-5 leading-relaxed">
+              Their account, subscriptions, and feedback will also be removed. This action <strong className="text-[color:var(--glass-text)]">cannot be undone</strong>.
+            </p>
+            <div className="flex gap-3">
+              <button
+                onClick={() => !deleting && setDeleteTarget(null)}
+                className="flex-1 py-2.5 rounded-xl border border-[color:var(--glass-border)] text-sm font-semibold text-[color:var(--glass-text)] hover:bg-white/10 transition"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleDeleteUser}
+                disabled={deleting}
+                className="flex-1 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-sm font-bold transition disabled:opacity-60 disabled:cursor-not-allowed"
+              >
+                {deleting ? "Deleting…" : "Delete User"}
+              </button>
+            </div>
+          </m.div>
+        </div>
+      )}
+
     </MotionProvider>
   );
 }

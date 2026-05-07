@@ -15,6 +15,7 @@ import {
   ArrowRightIcon,
   SparklesIcon,
   BoltIcon,
+  ExclamationTriangleIcon,
 } from "@heroicons/react/24/outline";
 
 function getGreeting() {
@@ -24,43 +25,63 @@ function getGreeting() {
   return "Good evening";
 }
 
-const VERIFY_CARDS = [
-  {
-    type: "text",
-    label: "Text",
-    desc: "Verify news articles, social posts, and documents for authenticity.",
-    icon: DocumentTextIcon,
-    gradient: "from-violet-500 to-indigo-600",
-    glow: "shadow-violet-500/25",
-    badge: "Free · Unlimited",
-    badgeColor: "bg-emerald-500/10 border-emerald-500/20 text-emerald-400",
-  },
-  {
-    type: "image",
-    label: "Image",
-    desc: "Detect AI-generated or manipulated photos and verify their origin.",
-    icon: PhotoIcon,
-    gradient: "from-sky-500 to-cyan-500",
-    glow: "shadow-sky-500/25",
-    badge: "Free · 3/mo",
-    badgeColor: "bg-sky-500/10 border-sky-500/20 text-sky-400",
-  },
-  {
-    type: "video",
-    label: "Video",
-    desc: "Spot deepfakes and manipulated footage with advanced AI analysis.",
-    icon: VideoCameraIcon,
-    gradient: "from-pink-500 to-rose-500",
-    glow: "shadow-pink-500/25",
-    badge: "Pro only",
-    badgeColor: "bg-violet-500/10 border-violet-500/20 text-violet-400",
-  },
-];
+const PLAN_LABELS = { free: "Free Plan", standard: "Standard Plan", premium: "Premium Plan" };
+const PLAN_COLORS = {
+  free:     "text-[color:var(--glass-text)]",
+  standard: "text-sky-400",
+  premium:  "text-violet-400",
+};
+
+/* Small quota bar shown inside the Text verification card */
+function QuotaBar({ quota }) {
+  if (!quota) return null;
+
+  // Unlimited (premium / standard with null limit)
+  if (quota.limit === null) {
+    return (
+      <div className="mt-3 flex items-center gap-1.5">
+        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+        <p className="text-[10px] text-emerald-400 font-semibold">Unlimited verifications</p>
+      </div>
+    );
+  }
+
+  const pct     = Math.min(100, Math.round((quota.used / quota.limit) * 100));
+  const isLow   = quota.remaining <= 2;
+  const isEmpty = quota.remaining === 0;
+
+  const barColor = isEmpty ? "bg-rose-500" : isLow ? "bg-amber-400" : "bg-emerald-400";
+  const textColor = isEmpty ? "text-rose-400" : isLow ? "text-amber-400" : "text-emerald-400";
+
+  return (
+    <div className="mt-3 space-y-1.5">
+      <div className="flex items-center justify-between">
+        <p className={`text-[10px] font-semibold ${textColor}`}>
+          {isEmpty
+            ? "Daily limit reached"
+            : `${quota.remaining} of ${quota.limit} verifications remaining today`}
+        </p>
+        {isEmpty && (
+          <Link href="/pricing" className="text-[10px] font-bold text-violet-400 hover:text-violet-300 transition">
+            Upgrade →
+          </Link>
+        )}
+      </div>
+      <div className="h-1 rounded-full bg-white/10 overflow-hidden">
+        <div
+          className={`h-full rounded-full transition-all duration-500 ${barColor}`}
+          style={{ width: `${pct}%` }}
+        />
+      </div>
+    </div>
+  );
+}
 
 export default function UploadPage() {
   const { user } = useSession();
-  const [userStats, setUserStats] = useState(null);
+  const [userStats,    setUserStats]    = useState(null);
   const [loadingStats, setLoadingStats] = useState(true);
+  const [quota,        setQuota]        = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -71,6 +92,19 @@ export default function UploadPage() {
       .finally(() => { if (!cancelled) setLoadingStats(false); });
     return () => { cancelled = true; };
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/user/quota")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => { if (!cancelled && data) setQuota(data); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
+
+  const plan      = quota?.plan || "free";
+  const planLabel = PLAN_LABELS[plan] || "Free Plan";
+  const planColor = PLAN_COLORS[plan] || PLAN_COLORS.free;
 
   return (
     <MotionProvider>
@@ -93,10 +127,12 @@ export default function UploadPage() {
           </div>
           <div className="inline-flex items-center gap-2 self-start sm:self-auto rounded-2xl glass border border-[color:var(--glass-border)] px-4 py-2 shrink-0">
             <BoltIcon className="w-4 h-4 text-violet-500 shrink-0" />
-            <span className="text-xs font-bold text-[color:var(--glass-text)]">Free Plan</span>
-            <Link href="/pricing" className="text-[10px] font-semibold text-violet-400 hover:text-violet-300 transition">
-              Upgrade →
-            </Link>
+            <span className={`text-xs font-bold ${planColor}`}>{planLabel}</span>
+            {plan === "free" && (
+              <Link href="/pricing" className="text-[10px] font-semibold text-violet-400 hover:text-violet-300 transition">
+                Upgrade →
+              </Link>
+            )}
           </div>
         </m.div>
 
@@ -136,12 +172,70 @@ export default function UploadPage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            {VERIFY_CARDS.map((card, idx) => (
+            {/* Text card — has live quota info */}
+            <m.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.32 }}
+              whileHover={{ y: quota?.remaining === 0 ? 0 : -5, transition: { duration: 0.18 } }}
+            >
+              <Link
+                href="/upload/content/text"
+                className={`block glass rounded-2xl p-5 border transition-all group h-full ${
+                  quota?.remaining === 0
+                    ? "border-rose-500/30 hover:border-rose-500/50 hover:shadow-lg hover:shadow-rose-500/10"
+                    : "border-[color:var(--glass-border)] hover:border-violet-500/30 hover:shadow-lg"
+                }`}
+              >
+                <div className="flex items-start justify-between mb-4">
+                  <div className="bg-gradient-to-br from-violet-500 to-indigo-600 p-3 rounded-xl shadow-lg shadow-violet-500/25">
+                    <DocumentTextIcon className="w-6 h-6 text-white" />
+                  </div>
+                  {quota?.remaining === 0 ? (
+                    <span className="text-[10px] font-bold rounded-full px-2 py-0.5 border bg-rose-500/10 border-rose-500/20 text-rose-400 uppercase tracking-wide flex items-center gap-1">
+                      <ExclamationTriangleIcon className="w-3 h-3" /> Limit reached
+                    </span>
+                  ) : (
+                    <span className="text-[10px] font-bold rounded-full px-2 py-0.5 border bg-emerald-500/10 border-emerald-500/20 text-emerald-400 uppercase tracking-wide">
+                      {quota?.limit === null ? "Unlimited" : `${quota?.limit ?? 10}/day free`}
+                    </span>
+                  )}
+                </div>
+                <h3 className="text-sm font-bold text-[color:var(--glass-text)] mb-1.5">Text Verification</h3>
+                <p className="text-xs text-[color:var(--glass-muted)] leading-relaxed">
+                  Verify news articles, social posts, and documents for authenticity.
+                </p>
+                <QuotaBar quota={quota} />
+                <div className={`mt-4 flex items-center gap-1.5 text-xs font-semibold transition-all duration-200 ${
+                  quota?.remaining === 0
+                    ? "text-rose-400"
+                    : "text-violet-500 group-hover:gap-3"
+                }`}>
+                  {quota?.remaining === 0 ? "Upgrade to continue →" : <>Verify now <ArrowRightIcon className="w-3.5 h-3.5" /></>}
+                </div>
+              </Link>
+            </m.div>
+
+            {/* Image + Video cards — unchanged */}
+            {[
+              {
+                type: "image", label: "Image",
+                desc: "Detect AI-generated or manipulated photos and verify their origin.",
+                icon: PhotoIcon, gradient: "from-sky-500 to-cyan-500", glow: "shadow-sky-500/25",
+                badge: "Coming soon", badgeColor: "bg-sky-500/10 border-sky-500/20 text-sky-400",
+              },
+              {
+                type: "video", label: "Video",
+                desc: "Spot deepfakes and manipulated footage with advanced AI analysis.",
+                icon: VideoCameraIcon, gradient: "from-pink-500 to-rose-500", glow: "shadow-pink-500/25",
+                badge: "Pro only", badgeColor: "bg-violet-500/10 border-violet-500/20 text-violet-400",
+              },
+            ].map((card, idx) => (
               <m.div
                 key={card.type}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.32 + idx * 0.08 }}
+                transition={{ delay: 0.40 + idx * 0.08 }}
                 whileHover={{ y: -5, transition: { duration: 0.18 } }}
               >
                 <Link
